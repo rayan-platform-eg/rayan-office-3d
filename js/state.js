@@ -64,12 +64,12 @@ export function daysBetween(a, b) {
 
 export const FLOW_PRINT = {
   title: 'خط سير المطبوع',
-  steps: ['الطباعة', 'المخزن', 'الإنتاج والتسويق'],
+  steps: ['الطباعة', 'الإنتاج والتسويق'],
   note: 'المطبوع بعد الطباعة بيروح المخزن على طول، وبعدها بيتجهّز ويطلع للإنتاج والتسويق.'
 };
 export const FLOW_STORE = {
   title: 'خط سير المطبوع',
-  steps: ['الطباعة', 'المخزن', 'الإنتاج والتسويق'],
+  steps: ['الطباعة', 'الإنتاج والتسويق'],
   note: 'المخزن بيستلم المطبوع من الطباعة، بيخزّنه ويرتّبه، وبعدها بيجهّزه للخروج للإنتاج والتسويق.'
 };
 
@@ -82,8 +82,6 @@ export function seedState() {
     d('التسويق والمبيعات', '#5B3F8C', 4),
     d('الطباعة', '#8C2F39', 6, { type: 'print', flow: FLOW_PRINT }),
     d('المالية والحسابات', '#2F5D7C', 8),
-    d('الموارد البشرية', '#7A3B5C', 9),
-    d('الجودة والمتابعة', '#3F6B45', 10)
   ];
   const members = [
     { id: 'mem-owner', name: 'ريّان', role: 'مالك المنصة', deptId: 'dept-1', kind: 'real', isOwner: true, color: '#A9811A', availability: 'busy', responsibilities: ['إدارة المنصة والخطط', 'مراجعة المخرجات النهائية', 'قرارات النشر والأسعار'], deliversTo: 'الفريق كله', demo: false, lastUpdate: nowISO() },
@@ -91,6 +89,7 @@ export function seedState() {
     { id: 'mem-3', name: 'مسؤول الإنتاج', role: 'تنفيذ المحتوى', deptId: 'dept-3', kind: 'virtual', color: '#C9741F', availability: 'busy', responsibilities: ['تجهيز الدروس والفيديوهات', 'تجميع ملفات المراجعة النهائية'], deliversTo: 'التشغيل', demo: true, lastUpdate: nowISO() },
     { id: 'mem-4', name: 'مسؤول التسويق', role: 'التسويق والمبيعات', deptId: 'dept-4', kind: 'virtual', color: '#5B3F8C', availability: 'free', responsibilities: ['حملات الواتساب', 'متابعة العملاء المحتملين'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
     { id: 'mem-6', name: 'مسؤول الطباعة', role: 'الطباعة وتجهيز المطبوعات', deptId: 'dept-6', kind: 'virtual', color: '#8C2F39', availability: 'busy', responsibilities: ['تشغيل ماكينات التصوير والطبع', 'ترتيب الأوراق وتجميع المطبوعات', 'ترتيب المحتوى التعليمي قبل الطباعة'], deliversTo: 'المخزن', demo: true, lastUpdate: nowISO() },
+    { id: 'mem-8', name: 'مسؤول المالية', role: 'الحسابات والميزانيات', deptId: 'dept-8', kind: 'virtual', color: '#2F5D7C', availability: 'free', responsibilities: ['مراجعة الإيرادات والمصروفات', 'تجهيز تقارير الميزانية'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() }
   ];
   // مساعدين (بيانات تجريبية) — ٢ لكل مدير + مسؤول خزنة في المخزن
   const asst = (id, name, deptId, mgrId, role, resp, color) => ({
@@ -99,10 +98,7 @@ export function seedState() {
     demo: true, lastUpdate: nowISO()
   });
   members.push(
-    asst('mem-1a', 'مساعد الإدارة — متابعة', 'dept-1', 'mem-owner', 'متابعة خطط العمل', ['متابعة المهام المتأخرة', 'تجهيز تقرير اليوم'], '#0B3D33'),
-    asst('mem-2a', 'مساعد التشغيل — توزيع', 'dept-2', 'mem-2', 'توزيع المهام', ['تحويل المهام للأقسام', 'متابعة المواعيد'], '#0F5A4A'),
-    asst('mem-3a', 'مساعد الإنتاج — محتوى', 'dept-3', 'mem-3', 'تجهيز المحتوى', ['تجهيز الدروس', 'تجميع ملفات المراجعة'], '#C9741F'),
-    asst('mem-4a', 'مساعد التسويق — حملات', 'dept-4', 'mem-4', 'حملات الواتساب', ['تجهيز رسائل الحملات', 'جدولة الإرسال'], '#5B3F8C'),
+    asst('mem-1a', 'سكرتارية', 'dept-1', 'mem-owner', 'سكرتارية الإدارة', ['متابعة المهام المتأخرة', 'تجهيز تقرير اليوم'], '#0B3D33'),
   );
 
   members.push(
@@ -148,7 +144,6 @@ export function seedState() {
     t('تصحيح أخطاء امتحانات الثانوي', 'proj-2', 'mem-3', 'dept-3', '2026-12-03', 'done', '14 إجابة مصححة'),
     t('طباعة مذكرة الترم الأول — أولى إعدادي', 'proj-3', 'mem-6', 'dept-6', '2026-12-11', 'doing', 'نسخ مطبوعة جاهزة للتسليم', { id: 'task-print-1' }),
     t('ترتيب المحتوى التعليمي قبل الطباعة', 'proj-1', 'mem-6', 'dept-6', '2026-12-13', 'new', 'ملف محتوى مرتب ومقسّم', { id: 'task-print-2' }),
-    t('استلام رزم الطباعة وترتيبها في المخزن', 'proj-3', 'mem-7', 'dept-7', '2026-12-12', 'doing', 'رصيد مخزون محدّث', { id: 'task-store-1' })
   ];
   tasks[1].handoffs = [{
     at: nowISO(), fromMemberId: 'mem-3', toMemberId: 'mem-2',
@@ -165,7 +160,7 @@ export function seedState() {
     { id: uid('rev'), amount: 800, date: '2026-11-28', source: 'proj-3', note: 'سنتر الأوائل', demo: true, createdAt: nowISO() }
   ];
   return {
-    version: 11,
+    version: 13,
     org: {
       name: 'الريان للخدمات التعليمية',
       field: 'خدمات تعليمية للمرحلة الإعدادية والثانوية',
@@ -192,7 +187,7 @@ export function loadState() {
 
 // v2/v3: أقسام الطباعة والمخزن + المسؤولين بتوعهم (بتشتغل مع أي حساب محفوظ ناقصه الأقسام دي)
 export function migrateState(s) {
-  if (!s || (s.version || 1) >= 11) return false;
+  if (!s || (s.version || 1) >= 13) return false;
   const seed = seedState();
   s.departments = s.departments || [];
   s.members = s.members || [];
@@ -204,7 +199,6 @@ export function migrateState(s) {
   for (const m of extraMembers) if (!s.members.some(x => x.id === m.id)) s.members.push(m);
   // مهام تجريبية لأقسام الطباعة والمخزن
   s.tasks = s.tasks || [];
-  const extraTasks = seed.tasks.filter(t => ['task-print-1', 'task-print-2', 'task-store-1'].includes(t.id));
   for (const t of extraTasks) if (!s.tasks.some(x => x.id === t.id)) s.tasks.push(t);
   s.version = 4;
   }
@@ -290,6 +284,35 @@ export function migrateState(s) {
     (s.projects || []).forEach((pr) => { if (goneDepts[pr.deptId]) pr.deptId = 'dept-2'; if (pr.ownerId && gone[pr.ownerId]) pr.ownerId = 'mem-2'; });
     (s.leads || []).forEach((l) => { if (gone[l.memberId]) l.memberId = 'mem-4'; if (goneDepts[l.deptId]) l.deptId = 'dept-4'; });
     s.version = 11;
+  }
+  if ((s.version || 1) < 12) {
+    // v12: شيل قسم الموارد البشرية وقسم الجودة بالكامل
+    const goneDepts = { 'dept-9': 1, 'dept-10': 1 };
+    s.departments = (s.departments || []).filter((d) => !goneDepts[d.id]);
+    const gone = {};
+    s.members = (s.members || []).filter((m) => {
+      const drop = goneDepts[m.deptId] || m.id === 'mem-9' || m.id === 'mem-10';
+      if (drop) gone[m.id] = 1;
+      return !drop;
+    });
+    s.tasks = (s.tasks || []).filter((t) => !(t.memberId && gone[t.memberId]) && !goneDepts[t.deptId]);
+    (s.projects || []).forEach((pr) => { if (goneDepts[pr.deptId]) pr.deptId = 'dept-2'; if (pr.ownerId && gone[pr.ownerId]) pr.ownerId = 'mem-2'; });
+    (s.leads || []).forEach((l) => { if (gone[l.memberId]) l.memberId = 'mem-4'; if (goneDepts[l.deptId]) l.deptId = 'dept-4'; });
+    if (!s.members.some((m) => m.id === 'mem-8')) {
+      s.members.push({ id: 'mem-8', name: 'مسؤول المالية', role: 'الحسابات والميزانيات', deptId: 'dept-8', kind: 'virtual', color: '#2F5D7C', availability: 'free', responsibilities: ['مراجعة الإيرادات والمصروفات', 'تجهيز تقارير الميزانية'], deliversTo: 'الإدارة', demo: true, lastUpdate: new Date().toISOString() });
+    }
+    s.version = 12;
+  }
+  if ((s.version || 1) < 13) {
+    // v13: 11 شخص — 6 مديرين + سكرتارية + استقبال + أمن + نظافة + بوفيه
+    const gone = { 'mem-2a': 1, 'mem-3a': 1, 'mem-4a': 1 };
+    s.members = (s.members || []).filter((m) => !gone[m.id]);
+    const sec = (s.members || []).find((m) => m.id === 'mem-1a');
+    if (sec) { sec.name = 'سكرتارية'; sec.role = 'سكرتارية الإدارة'; }
+    s.tasks = (s.tasks || []).filter((t) => !(t.memberId && gone[t.memberId]));
+    (s.projects || []).forEach((pr) => { if (pr.ownerId && gone[pr.ownerId]) pr.ownerId = 'mem-2'; });
+    (s.leads || []).forEach((l) => { if (gone[l.memberId]) l.memberId = 'mem-4'; });
+    s.version = 13;
   }
   return true;
 }

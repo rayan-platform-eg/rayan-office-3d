@@ -2502,7 +2502,7 @@ export class Office3D {
     wc.wheelProp = this.makeWheelchair();
 
     // عملاء قاعدين على الكنب (ماعدا المخزن والإنتاج والطباعة)
-    ['dept-1', 'dept-2', 'dept-4', 'dept-5', 'dept-8'].forEach((id, k) => {
+    [].forEach((id, k) => {
       const g = this.deptGroups.get(id);
       if (!g || !g.userData.center) return;
       const c = g.userData.center;
@@ -2819,13 +2819,24 @@ export class Office3D {
       this.scene.add(holder);
       p.model = holder;
       p.hidden = true;
-      if (p.member && p.member.id === 'mem-reception') {
-        // الكاونتر عالي (1.13م) وبيداري اللي وراه: نخليها جنبه في الصالة
-        p.pos.x = 15.85; p.pos.z = 2.0;
-        p.yaw = -Math.PI / 2;
-        p.home = { x: 15.85, z: 2.0, y: 0 };
+      const FIX = {
+        // الاستقبال: جوه الكاونتر ووشها للزوار
+        'mem-reception': { x: 19.0, z: -1.0, yaw: Math.PI },
+        // الأمن: قدام البوابة الرئيسية من بره
+        'mem-g1': { x: 0, z: 22.6, yaw: Math.PI },
+        // عامل البوفيه: ركن البوفيه
+        'mem-buffet': { x: 22.7, z: 16.5, yaw: Math.PI },
+        // النظافة: مسار متحرك بين الأقسام
+        'mem-cleaner': { x: -18, z: -4.75, yaw: Math.PI / 2, pace: { from: -18, to: 9 } },
+        // السكرتارية: جوه غرفة الإدارة
+        'mem-1a': { x: -16.4, z: -20.4, yaw: 0 }
+      }[p.member && p.member.id];
+      if (FIX) {
+        p.pos.x = FIX.x; p.pos.z = FIX.z; p.yaw = FIX.yaw;
+        p.home = { x: FIX.x, z: FIX.z, y: 0 };
         p.wander = { x: 0, z: 0 };
-        p.mode = 'station';
+        p.mode = FIX.pace ? 'pace' : 'station';
+        if (FIX.pace) { p.pace = FIX.pace; p.phase = 0; } else { p.pace = null; }
         holder.position.set(p.pos.x, 0, p.pos.z);
         holder.rotation.y = p.yaw;
       }
@@ -2838,6 +2849,13 @@ export class Office3D {
     this.updatePeople(this.time, true);
     window.__teamOk = made;
     window.__teamColors = colors.slice(0, 6);
+  }
+
+  buildReceptionSign() {
+    const lab = this.labelSprite('الاستقبال', '#0B3D33');
+    lab.position.set(19.0, 2.35, -2.6);
+    lab.scale.set(3.2, 0.9, 1);
+    this.scene.add(lab);
   }
 
   loadGuards() {
@@ -2938,6 +2956,7 @@ export class Office3D {
       this.manifest = r[2];
       this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65)].filter(Boolean);
       this.spawnTeamModels();
+      this.buildReceptionSign();
       this.loadGuards();
       window.__heroOk = { templates: this.templates.length };
     }).catch((e) => { window.__heroErr = String((e && e.message) || e); });
