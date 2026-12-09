@@ -2737,6 +2737,37 @@ export class Office3D {
   }
 
   /* ---------------- شخصية الاستقبال: موديل GLB حقيقي ---------------- */
+  safeRecolor(baseCanvas, hex, male) {
+    try {
+      const out = window.recolorClothingTexture(baseCanvas, hex, { rule: male ? 'darks' : 'neutrals' });
+      if (out && out.width) {
+        const t = out.getContext('2d').getImageData(0, 0, out.width, out.height);
+        if (t && t.data && t.data.length) return out;
+      }
+    } catch (e) { window.__recolorErr = String((e && e.message) || e); }
+    const W = baseCanvas.width, H = baseCanvas.height;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(baseCanvas, 0, 0);
+    const img = ctx.getImageData(0, 0, W, H);
+    const d = img.data;
+    const c = new THREE.Color(hex);
+    const loV = male ? 0.02 : 0.10, hiV = male ? 0.40 : 0.82, maxS = male ? 0.45 : 0.24;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const sat = mx > 0 ? (mx - mn) / mx : 0;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (sat > maxS || lum < loV || lum > hiV) continue;
+      const k = male ? 1.15 : Math.min(1.5, lum * 1.85);
+      d[i] = Math.min(255, c.r * 255 * k);
+      d[i + 1] = Math.min(255, c.g * 255 * k);
+      d[i + 2] = Math.min(255, c.b * 255 * k);
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv;
+  }
+
   makeTemplate(gltf, targetH) {
     const root = gltf.scene;
     root.updateMatrixWorld(true);
@@ -2763,16 +2794,14 @@ export class Office3D {
     let made = 0;
     const colors = [];
     this.people.forEach((p, idx) => {
-      if (p.member.kind === 'client') return;
+      const isClient = p.member.kind === 'client';
       if (p.member.uniform === 'guard') return;   // الأمن ليهم موديل راجل
       if (p.member.id === 'buf-1' || p.member.id === 'mem-buffet') return;   // عامل البوفيه راجل
-      const item = items[idx % (items.length || 1)] || {};
+      const item = isClient ? { hex: '#5b6b7a', gender: (p.member.gender || 'male') } : (items[idx % (items.length || 1)] || {});
       const male = String(item.gender || '').toLowerCase().startsWith('m');
       const t = male ? (tpl[2] || tpl[0]) : tpl[idx % 2];
       const hex = item.hex || '#4a4a4a';
-      const canvas = (typeof window.recolorClothingTexture === 'function')
-        ? window.recolorClothingTexture(t.base, hex)
-        : t.base;
+      const canvas = this.safeRecolor(t.base, hex, male);
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.flipY = t.flipY;
@@ -2843,7 +2872,7 @@ export class Office3D {
                 const cv = document.createElement('canvas');
                 const S = 512; cv.width = S; cv.height = S;
                 cv.getContext('2d').drawImage(m.map.image, 0, 0, S, S);
-                const tinted = window.recolorClothingTexture(cv, job.hex);
+                const tinted = this.safeRecolor(cv, job.hex, true);
                 const t2 = new THREE.CanvasTexture(tinted);
                 t2.colorSpace = THREE.SRGBColorSpace;
                 t2.flipY = !!m.map.flipY;
