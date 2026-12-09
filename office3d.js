@@ -2341,22 +2341,6 @@ export class Office3D {
         r.mesh.rotation.y = r.yaw;
         return;
       }
-      if (mem.id === 'mem-reception') {
-        const wantTex = /[?&]tex=1/.test(location.search);
-        const av = this.buildHumanoid(wantTex ? {
-          skin: 0xE9B892, hair: 0xA85A45, top: 0x8E8B99, bottom: 0x4C5A72, shoe: 0x2A2A2E,
-          tex: { head: 'img/tex/rec_head.png?v=2', torso: 'img/tex/rec_torso.png?v=2', legs: 'img/tex/rec_legs.png?v=2', shoes: 'img/tex/rec_shoes.png?v=2' }
-        } : { skin: 0xE9B892, hair: 0xA85A45, top: 0x8E8B99, bottom: 0x4C5A72, shoe: 0x2A2A2E });
-        av.position.set(17.6, 0, 3.4);
-        av.rotation.y = -0.9;
-        this.scene.add(av);
-        this.humanoidTest = av;
-        this.spriteMeshes.push({
-          mesh: av, H: 1.75, phase: 0, seg: 0, waitT: 1e9, speed: 0, path: null,
-          sit: false, prop: null, wheelProp: null, yaw: -0.9, cup: null, humanoid: true
-        });
-        return;
-      }
       const female = !!p.female || mem.gender === 'f';
       const name = female ? WOMEN[wi++ % WOMEN.length] : MEN[mi++ % MEN.length];
       const sl = doorSlot(mem.deptId) || { x: p.pos.x, z: p.pos.z };
@@ -2699,11 +2683,11 @@ export class Office3D {
         // الاستقبال: جوه الكاونتر ووشها للزوار
         'mem-reception': { x: 0, z: 9.5, yaw: Math.PI },
         // الأمن: قدام البوابة الرئيسية من بره
-        'mem-g1': { x: 0, z: 22.6, yaw: Math.PI, pace: { from: -3.4, to: 3.4 } },
+        'mem-g1': { x: 0, z: 22.6, yaw: Math.PI, },
         // عامل البوفيه: ركن البوفيه
         'mem-buffet': { x: 22.7, z: 16.5, yaw: Math.PI },
         // النظافة: مسار متحرك بين الأقسام
-        'mem-cleaner': { x: -18, z: -4.75, yaw: Math.PI / 2, pace: { from: -18, to: 9 } },
+        'mem-cleaner': { x: 3.6, z: 13.6, yaw: Math.PI },
         // السكرتارية: جوه غرفة الإدارة
         'mem-1a': { x: -16.4, z: -20.4, yaw: 0 },
         // المدير العام: جوه غرفته في النص
