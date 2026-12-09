@@ -2766,8 +2766,10 @@ export class Office3D {
       if (p.member.kind === 'client') return;
       if (p.member.uniform === 'guard') return;   // الأمن ليهم موديل راجل
       if (p.member.id === 'buf-1' || p.member.id === 'mem-buffet') return;   // عامل البوفيه راجل
-      const t = tpl[idx % tpl.length];
-      const hex = (items[idx % (items.length || 1)] || {}).hex || '#4a4a4a';
+      const item = items[idx % (items.length || 1)] || {};
+      const male = String(item.gender || '').toLowerCase().startsWith('m');
+      const t = male ? (tpl[2] || tpl[0]) : tpl[idx % 2];
+      const hex = item.hex || '#4a4a4a';
       const canvas = (typeof window.recolorClothingTexture === 'function')
         ? window.recolorClothingTexture(t.base, hex)
         : t.base;
@@ -2778,7 +2780,7 @@ export class Office3D {
       const mat = t.material.clone();
       mat.map = tex;
       const mesh = new THREE.Mesh(t.geometry, mat);
-      mesh.castShadow = true;
+      mesh.castShadow = false;
       mesh.receiveShadow = false;
       mesh.frustumCulled = false;
       mesh.position.y = t.yOff;
@@ -2790,6 +2792,9 @@ export class Office3D {
       this.scene.add(holder);
       p.model = holder;
       p.hidden = true;
+      p.matrix.compose(new THREE.Vector3(p.pos.x, 0, p.pos.z),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.yaw, 0)),
+        new THREE.Vector3(0.0001, 0.0001, 0.0001));
       made++;
       colors.push(hex);
     });
@@ -2828,7 +2833,7 @@ export class Office3D {
           root.position.y = -b2.min.y;
           root.traverse((o) => {
             if (!o.isMesh) return;
-            o.castShadow = true;
+            o.castShadow = false;
             o.frustumCulled = false;
             const mats = Array.isArray(o.material) ? o.material : [o.material];
             mats.forEach((m) => {
@@ -2854,6 +2859,9 @@ export class Office3D {
           this.scene.add(holder);
           p.model = holder;
           p.hidden = true;
+          p.matrix.compose(new THREE.Vector3(p.pos.x, 0, p.pos.z),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.yaw, 0)),
+            new THREE.Vector3(0.0001, 0.0001, 0.0001));
           if (job.pace) {
             if (!p.home) p.home = { x: p.pos.x, z: p.pos.z, y: p.pos.y };
             p.pace = { from: -1.3, to: 2.9 };
@@ -2882,9 +2890,9 @@ export class Office3D {
     try { loader.setMeshoptDecoder(MeshoptDecoder); } catch (e) { window.__heroErr = 'meshopt: ' + e; }
     const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
     const man = fetch('models/manifest.json?v=2').then((r) => r.json()).catch(() => null);
-    Promise.all([load('models/char_woman.glb?v=2'), load('models/char_orig_02.glb?v=2'), man]).then((r) => {
-      this.manifest = r[2];
-      this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65)].filter(Boolean);
+    Promise.all([load('models/char_woman.glb?v=2'), load('models/char_orig_02.glb?v=2'), load('models/tws_07.glb?v=2'), man]).then((r) => {
+      this.manifest = r[3];
+      this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65), this.makeTemplate(r[2], 1.78)].filter(Boolean);
       this.spawnTeamModels();
       this.loadGuards();
       window.__heroOk = { templates: this.templates.length };
