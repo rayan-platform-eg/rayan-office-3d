@@ -2822,6 +2822,16 @@ export class Office3D {
       this.scene.add(holder);
       p.model = holder;
       p.hidden = true;
+      if (p.member && p.member.id === 'mem-reception') {
+        // الكاونتر عالي (1.13م) وبيداري اللي وراه: نخليها جنبه في الصالة
+        p.pos.x = 15.85; p.pos.z = 2.0;
+        p.yaw = -Math.PI / 2;
+        p.home = { x: 15.85, z: 2.0, y: 0 };
+        p.wander = { x: 0, z: 0 };
+        p.mode = 'station';
+        holder.position.set(p.pos.x, 0, p.pos.z);
+        holder.rotation.y = p.yaw;
+      }
       p.matrix.compose(new THREE.Vector3(p.pos.x, 0, p.pos.z),
         new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.yaw, 0)),
         new THREE.Vector3(0.0001, 0.0001, 0.0001));
@@ -2839,7 +2849,7 @@ export class Office3D {
     window.__guards = 0;
     const guards = this.people.filter((p) => p.member && p.member.uniform === 'guard');
     const buf = this.people.find((p) => p.member && (p.member.id === 'buf-1' || p.member.id === 'mem-buffet'));
-    const walker = this.people.find((p) => p.member && !p.model && !p.hidden && p.mode === 'travel');
+    const walker = this.people.find((p) => p.member && p.member.id === 'mem-2');
     const jobs = [];
     guards.forEach((p, i) => jobs.push({
       url: i === 0 ? 'models/tws_01.glb?v=2' : 'models/tws_01.glb?v=2',
@@ -2896,6 +2906,16 @@ export class Office3D {
             if (!p.home) p.home = { x: p.pos.x, z: p.pos.z, y: p.pos.y };
             p.pace = { from: -1.3, to: 2.9 };
             p.phase = 0.6;
+          }
+          if (job.person && job.person.member && job.person.member.id === 'mem-2') {
+            // مرسال بيمشي في الممر الرئيسي
+            p.home = { x: -16, z: 4.75, y: 0 };
+            p.pos.x = -16; p.pos.z = 4.75;
+            p.mode = 'pace';
+            p.pace = { from: -19, to: 10 };
+            p.phase = 0;
+            p.yaw = Math.PI / 2;
+            holder.position.set(p.pos.x, 0, p.pos.z);
           }
           if (job.anim && gltf.animations && gltf.animations.length) {
             const mixer = new THREE.AnimationMixer(root);
@@ -2956,6 +2976,27 @@ export class Office3D {
     this.buildPeople();
     this.drawBoard();
     this.loadTeamModels();
+    // ?cam=overview|reception|gate|top — كاميرا ثابتة للقطات
+    try {
+      const q = new URLSearchParams(location.search).get('cam');
+      const P = {
+        overview: [-3, 1.0, -4, 34, 0.55, 0.95],
+        reception: [17.5, 1.2, 2.5, 7, 0.95, 1.15],
+        gate: [0, 1.1, 18.0, 9, 0.3, 1.1],
+        top: [0, 0, 0, 44, 0.0, 0.18]
+      }[q || ''];
+      if (P) {
+        const applyP = () => {
+          this.cam.target.set(P[0], P[1], P[2]);
+          this.cam.radius = P[3]; this.cam.theta = P[4]; this.cam.phi = P[5];
+          this.applyCamera();
+        };
+        applyP();
+        setTimeout(applyP, 2500);
+        setTimeout(applyP, 6000);
+        setTimeout(applyP, 12000);
+      }
+    } catch (e) {}
     if (first) this.focus('home');
   }
 

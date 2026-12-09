@@ -164,6 +164,16 @@
 
 <script>window.__lastErr=[];window.addEventListener('error',function(e){window.__lastErr.push((e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||0));});window.addEventListener('unhandledrejection',function(e){window.__lastErr.push('rej: '+(e.reason&&e.reason.message||e.reason));});</script>
 <script src="recolor-texture.js?v=1"></script>
+<script>
+// وضع اللقطات: ?cam=... يفتح المكتب على طول من غير شاشة الترحيب
+if (/[?&]cam=/.test(location.search)) {
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('welcomeEnter');
+    if (b) b.click();
+    setTimeout(function () { var w = document.getElementById('welcome'); if (w) w.hidden = true; }, 400);
+  });
+}
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
