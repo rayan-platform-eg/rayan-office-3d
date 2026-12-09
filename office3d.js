@@ -2791,7 +2791,7 @@ export class Office3D {
     const tpl = this.templates || [];
     if (!tpl.length) { window.__heroErr = 'no templates'; return; }
     const items = (this.manifest && (this.manifest.items || this.manifest)) || [];
-    let made = 0;
+    let made = 0, heavyUsed = 0;
     const colors = [];
     this.people.forEach((p, idx) => {
       const isClient = p.member.kind === 'client';
@@ -2799,7 +2799,8 @@ export class Office3D {
       if (p.member.id === 'buf-1' || p.member.id === 'mem-buffet') return;   // عامل البوفيه راجل
       const item = isClient ? { hex: '#5b6b7a', gender: (p.member.gender || 'male') } : (items[idx % (items.length || 1)] || {});
       const male = String(item.gender || '').toLowerCase().startsWith('m');
-      const t = male ? (tpl[2] || tpl[0]) : tpl[idx % 2];
+      if (!male) heavyUsed++;
+      const t = male ? (tpl[2] || tpl[0]) : ((!isClient && heavyUsed <= 2 && tpl[1]) ? tpl[1] : tpl[0]);
       const hex = item.hex || '#4a4a4a';
       const canvas = this.safeRecolor(t.base, hex, male);
       const tex = new THREE.CanvasTexture(canvas);

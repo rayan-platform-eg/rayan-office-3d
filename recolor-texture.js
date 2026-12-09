@@ -129,15 +129,26 @@ function hueOfHex(hex) {
 
 /* ---------------- public entry points ---------------- */
 
-/** Recolour an ImageData-like object. Returns {imageData, changedPixels}. */
+/** Build a real ImageData when the environment has one (browsers); plain
+ *  {width,height,data} in node, where ImageData is not defined. */
+function makeImageData(data, width, height) {
+  if (typeof ImageData === 'function') {
+    try { return new ImageData(data, width, height); } catch (_) { /* fall through */ }
+  }
+  return { width, height, data };
+}
+
+/** Recolour an ImageData (or any {width,height,data}). Returns
+ *  {imageData, changedPixels}; imageData is a real ImageData in browsers,
+ *  so it can go straight back into ctx.putImageData(). */
 function recolorPixels(imageData, hex, opts = {}) {
   const rule = RULES[opts.rule || 'neutrals'];
   if (!rule) throw new Error('unknown rule: ' + opts.rule);
   const o = { ...rule.defaults, ...opts };
-  const copy = { width: imageData.width, height: imageData.height,
-                 data: new Uint8ClampedArray(imageData.data) };
-  const changedPixels = rule.apply(copy.data, hex, o);
-  return { imageData: copy, changedPixels };
+  const width = imageData.width, height = imageData.height;
+  const data = new Uint8ClampedArray(imageData.data);
+  const changedPixels = rule.apply(data, hex, o);
+  return { imageData: makeImageData(data, width, height), changedPixels };
 }
 
 /** Recolour an <img>, ImageBitmap or canvas. Returns a canvas. */
