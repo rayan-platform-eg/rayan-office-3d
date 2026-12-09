@@ -1,4 +1,6 @@
 import * as THREE from './vendor/three.module.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 
 export function webglAvailable() {
   try {
@@ -71,10 +73,18 @@ const PALETTE = [
 ];
 
 const STATION = {
-  'mem-g1': { x: -3.4, z: 20.6, ry: Math.PI },
-  'mem-g2': { x: 3.4, z: 20.6, ry: Math.PI },
-  'mem-reception': { x: 19.0, z: 1.6, ry: 0 }
+  'mem-g1': { x: -2.9, z: 18.5, ry: Math.PI },
+  'mem-g2': { x: 2.9, z: 18.5, ry: Math.PI },
+  'mem-reception': { x: 19.0, z: 1.6, ry: 0 },
+  'mem-buffet': { x: 19.0, z: 15.55, ry: Math.PI, pace: { from: 17.85, to: 20.15 } },
+  'cli-1': { x: 17.23, z: 11.96, ry: 4.21, seat: true },
+  'cli-2': { x: 22.23, z: 11.96, ry: 4.21, seat: true }
 };
+/* عملاء البوفيه: قاعدين على الطربيزات وبيرشفوا من الكوباية (مش من فريق العمل) */
+const BUFFET_CLIENTS = [
+  { id: 'cli-1', name: 'عميل — أحمد', role: 'عميل', deptId: 'dept-1', color: '#8A6A3A', kind: 'client', station: 'buffet', availability: 'free' },
+  { id: 'cli-2', name: 'عميلة — منى', role: 'عميل', deptId: 'dept-1', color: '#8A6A3A', kind: 'client', station: 'buffet', gender: 'f', availability: 'free' }
+];
 const TIES = [0x1F2E4A, 0xC2651F, 0x6B2230, 0x14565C, 0x24408E, 0x7A2E2E, 0x2B4A3A, 0x8A6A1E];
 /* الشخصيات الثابتة للمكتب — مبنية على الصور المرجعية (وش/شعر/بشرة/كرافتة)، والبدلة بلون القسم.
    tie: null يعني قميص بدون كرافتة. style: short | long | medium | bangs | ponytail | bun */
@@ -1745,7 +1755,7 @@ export class Office3D {
     this.peopleBuckets = new Map();
     this.people = [];
 
-    const members = this.state?.members || [];
+    const members = (this.state?.members || []).concat(BUFFET_CLIENTS);
     const counters = new Map();
 
     members.forEach((member) => {
@@ -1794,9 +1804,11 @@ export class Office3D {
       const buildW = (female ? 0.9 : 0.96) + ((h >> 11) % 5) * 0.045;  // فرق بنية
       this.people.push({
         member, h, female, hgt, buildW, cast, group: grp,
-        stand: !!member.station, uniform: member.uniform || null,
+        stand: !!(member.station && !(station && station.seat)), uniform: member.uniform || null,
+        pace: (station && station.pace) || null,
+        seated: !!(station && station.seat),
         home: { x, z },
-        roomC: { x: base.x, z: base.z },
+        roomC: (station && station.seat) ? { x: 19.0, z: 12.6 } : { x: base.x, z: base.z },
         wander: { x: ((h % 9) / 9) * 1.9 - 0.95, z: ((h % 7) / 7) * 1.5 - 0.75 },
         walkYaw: ry, walking: false, lodFar: false,
         phase: (h % 1000) / 1000 * Math.PI * 2,
@@ -1808,11 +1820,26 @@ export class Office3D {
         matrix: new THREE.Matrix4().compose(
           new THREE.Vector3(x, 0, z),
           new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)),
-          new THREE.Vector3(hgt, hgt, hgt))
+          new THREE.Vector3(hgt, hgt, hgt)),
+        hidden: false
       });
 
       // وش كوميك (تكستشر) على رقعة كروية ملزوقة على الراس
       const P = this.people[this.people.length - 1];
+      if (member.kind === 'client') {
+        const cupG = new THREE.Group();
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.04, 0.1, 12), this.mat.white);
+        cup.position.y = 0.03; cupG.add(cup);
+        const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.012, 12),
+          new THREE.MeshStandardMaterial({ color: 0x7A4A1E, roughness: 0.6 }));
+        tea.position.y = 0.078; cupG.add(tea);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8),
+          new THREE.MeshStandardMaterial({ color: P.cast.skin, roughness: 0.85 }));
+        hand.position.set(0, -0.035, 0.015); cupG.add(hand);
+        cupG.position.set(0.02, 0.95, -0.23);
+        grp.add(cupG);
+        P.cup = cupG;
+      }
       if (P.uniform === 'guard') { P.faceIdx = 21; }
       else if (P.member.id === 'mem-reception') { P.faceIdx = 30; }   // woman_suit_standing = الاستقبال
       else {
@@ -2032,16 +2059,16 @@ export class Office3D {
         put('cap', 'hard', this.geoCap, 0x141414, pi, [0, 1.266 + Y, -0.006], [0.04, 0, 0], [1, 1.0, 1], headAnim, true);
         put('capVisor', 'hard', this.geoCapVisor, 0x0E0E0E, pi, [0, 1.318 + Y, -0.132], [0.30, 0, 0], [1, 1, 0.9], headAnim, true);
       } else if (female) {
-        const longHair = hairStyle === 'long' || hairStyle === 'bangs';
+        const longHair = hairStyle === 'long' || hairStyle === 'bangs' || hairStyle === 'medium';
         put('hair', 'hair', this.geoHair, hairCol, pi, [0, 1.292 + Y, -0.006], [-0.12, 0, 0], [1.0, 1.0, 1.0], headAnim, true);
-        if (longHair) put('hairLong', 'hair', this.geoHairLong, hairCol, pi, [0, 1.17 + Y, 0.035], null, [1, 1, 0.78], headAnim, true);
+        if (longHair) put('hairLong', 'hair', this.geoHairLong, hairCol, pi, [0, 1.155 + Y, 0.03], null, [1.2, 1.42, 0.95], headAnim, true);
         if (hairStyle === 'ponytail') {
           put('hairTail', 'hair', this.geoTail, hairCol, pi, [0, 1.205 + Y, 0.115], [0.34, 0, 0], [1, 1, 1], headAnim, true);
         } else if (hairStyle === 'bun') {
           put('hairBun', 'hair', this.geoBun, hairCol, pi, [0, 1.318 + Y, 0.098], null, [1, 0.9, 0.95], headAnim, true);
         }
         for (const side of [-1, 1]) {
-          put('hairSide', 'hair', this.geoHairSide, hairCol, pi, [side * 0.112, 1.238 + Y, -0.012], [0, 0, side * 0.14], [1, longHair ? 1.15 : 0.9, 0.9], headAnim, true);
+          put('hairSide', 'hair', this.geoHairSide, hairCol, pi, [side * 0.118, 1.225 + Y, -0.012], [0, 0, side * 0.16], [1.25, longHair ? 1.45 : 1.05, 1.0], headAnim, true);
           put('earring', 'hard', this.geoSclera, 0xC9A227, pi, [side * 0.129, 1.243 + Y, -0.028], null, [0.26, 0.42, 0.26], headAnim, true);
         }
         if (hairStyle === 'bangs') put('hairFringe', 'hair', this.geoBrow, hairCol, pi, [0, 1.331 + Y, -0.148], [0, 0, 0], [4.6, 1.7, 1.5], headAnim, true);
@@ -2105,7 +2132,9 @@ export class Office3D {
     const cam = this.camera ? this.camera.position : null;
     const movers = (typeof window !== 'undefined' && window.innerWidth < 760) ? 8 : 999;
     this.people.forEach((p, pi) => {
-      if (p.mode === 'circle' && p.roomC) {
+      if (p.seated) {
+        p.walking = false;
+      } else if (p.mode === 'circle' && p.roomC) {
         // دايرة مستمرة حوالين الغرفة (باينة من فوق)
         const a = t * 0.34 + p.phase;
         const nx = p.roomC.x + Math.cos(a) * 2.3;
@@ -2121,6 +2150,12 @@ export class Office3D {
         if (Math.hypot(vx, vz) > 0.0005) p.walkYaw = Math.atan2(-vx, -vz);
         p.pos.x = q.x; p.pos.z = q.z;
         p.walking = true; moved = true;
+      } else if (p.pace && p.home) {
+        // العامل بيمشي ورا الكاونتر جوه وبره
+        const a = (Math.sin(t * 0.42 + p.phase) + 1) / 2;
+        p.pos.x = p.pace.from + (p.pace.to - p.pace.from) * a;
+        p.pos.z = p.home.z;
+        p.walkYaw = p.pos.ry; p.walking = true; moved = true;
       } else if (pi < movers && p.home) {
         const wt = (t * 1.0 + p.phase * 7) % 26;
         let tx = p.home.x, tz = p.home.z;
@@ -2144,6 +2179,13 @@ export class Office3D {
         const far = dist > 34;
         if (far !== p.lodFar) { p.lodFar = far; if (p.group) p.group.visible = !far; }
       }
+      if (p.cup) {
+        // الكوباية بترتفع للبق وترجع
+        const s2 = Math.max(0, Math.sin(t * 0.8 + p.phase * 1.7));
+        p.cup.position.y = 0.95 + s2 * 0.27;
+        p.cup.position.z = -0.23 + s2 * 0.05;
+        p.cup.rotation.x = -s2 * 0.85;
+      }
       const cyc = 27, at = (t + p.phase * 4.3) % cyc;
       const talking = at > 20 && at < 25.5;
       if (talking !== p.talkOn) { p.talkOn = talking; moved = true; }
@@ -2153,7 +2195,8 @@ export class Office3D {
         moved = true;
       } else if (p.yaw !== want) { p.yaw = want; moved = true; }
       if (moved) {
-        const sc = (p.selected ? 1.06 : 1) * (p.hgt || 1);
+        const hs = p.hidden ? 0.0001 : 1;
+        const sc = (p.selected ? 1.06 : 1) * (p.hgt || 1) * hs;
         p.matrix.compose(
           new THREE.Vector3(p.pos.x, 0, p.pos.z),
           new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.yaw, 0)),
@@ -2683,6 +2726,52 @@ export class Office3D {
     this._buffet = g;
   }
 
+  /* ---------------- شخصية الاستقبال: موديل GLB حقيقي ---------------- */
+  loadHeroModel() {
+    if (this.heroModel || this._heroLoading) return;
+    this._heroLoading = true;
+    const url = 'models/char_woman.glb?v=1';
+    const loader = new GLTFLoader();
+    try { loader.setMeshoptDecoder(MeshoptDecoder); } catch (e) { window.__heroErr = 'meshopt: ' + e; }
+    loader.load(url, (gltf) => {
+      const root = gltf.scene;
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const scl = 1.65 / (size.y || 1);
+      root.scale.setScalar(scl);
+      root.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(root);
+      root.position.y = -b2.min.y;
+      root.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = false;
+          o.frustumCulled = false;
+          const m = o.material;
+          if (m) { m.side = THREE.FrontSide; if (m.map) m.map.colorSpace = THREE.SRGBColorSpace; }
+        }
+      });
+      const holder = new THREE.Group();
+      holder.position.set(15.85, 0, 1.95);   // جنب الكونتر، واقفة في الصالة
+      holder.rotation.y = -Math.PI / 2;   // تبقى واجهتها للصالة
+      holder.add(root);
+      this.scene.add(holder);
+      this.heroModel = holder;
+      // نخفّي جسم الاستقبال الهندسي القديم ونسيب الاسم والدور
+      const rec = this.people.find((p) => p.member && p.member.id === 'mem-reception');
+      if (rec) {
+        rec.hidden = true;
+        rec.matrix.compose(
+          new THREE.Vector3(rec.pos.x, 0, rec.pos.z),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rec.yaw, 0)),
+          new THREE.Vector3(0.0001, 0.0001, 0.0001));
+      }
+      this.updatePeople(this.time, true);
+      window.__heroOk = { y: +b2.max.y.toFixed(3), h: +size.y.toFixed(3), scale: +scl.toFixed(3) };
+    }, undefined, (err) => { window.__heroErr = String((err && err.message) || err); });
+  }
+
   highlight(id) {
     for (const p of this.people) {
       p.selected = p.member.id === id;
@@ -2709,6 +2798,7 @@ export class Office3D {
     this.buildDepartments();
     this.buildPeople();
     this.drawBoard();
+    this.loadHeroModel();
     if (first) this.focus('home');
   }
 
