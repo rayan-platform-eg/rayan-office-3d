@@ -2796,7 +2796,8 @@ export class Office3D {
       const item = isClient ? { hex: '#5b6b7a' } : (items[idx % (items.length || 1)] || {});
       const male = false;
       heavyUsed++;
-      const t = (!isClient && heavyUsed <= 2 && tpl[1]) ? tpl[1] : tpl[0];
+      // كل الفريق ستات من موديل Tripo الواقعي (تغيير لون اللبس) — ماعدا الأمن
+      const t = (p.member.isOwner && tpl[1]) ? tpl[1] : tpl[0];
       const ROLE_HEX = { 'mem-reception': '#243B55', 'mem-cleaner': '#4E6B57', 'mem-buffet': '#8A6A3A' };
       const hex = ROLE_HEX[p.member.id] || item.hex || '#4a4a4a';
       const canvas = this.safeRecolor(t.base, hex, male);

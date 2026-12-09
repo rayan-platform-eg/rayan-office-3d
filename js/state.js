@@ -84,10 +84,10 @@ export function seedState() {
   ];
   const members = [
     { id: 'mem-owner', name: 'ريّان', role: 'مالك المنصة', deptId: 'dept-1', kind: 'real', isOwner: true, color: '#A9811A', availability: 'busy', responsibilities: ['إدارة المنصة والخطط', 'مراجعة المخرجات النهائية', 'قرارات النشر والأسعار'], deliversTo: 'الفريق كله', demo: false, lastUpdate: nowISO() },
-    { id: 'mem-3', name: 'مسؤول الإنتاج', role: 'تنفيذ المحتوى', deptId: 'dept-3', kind: 'virtual', color: '#C9741F', availability: 'busy', responsibilities: ['تجهيز الدروس والفيديوهات', 'تجميع ملفات المراجعة النهائية'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-4', name: 'مسؤول التسويق', role: 'التسويق والمبيعات', deptId: 'dept-4', kind: 'virtual', color: '#5B3F8C', availability: 'free', responsibilities: ['حملات الواتساب', 'متابعة العملاء المحتملين'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-6', name: 'مشرف الطباعة', role: 'الطباعة وتجهيز المطبوعات', deptId: 'dept-3', kind: 'virtual', color: '#8C2F39', availability: 'busy', responsibilities: ['تشغيل ماكينات التصوير والطبع', 'ترتيب الأوراق وتجميع المطبوعات', 'ترتيب المحتوى التعليمي قبل الطباعة'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-8', name: 'مسؤول المالية', role: 'الحسابات والميزانيات', deptId: 'dept-8', kind: 'virtual', color: '#2F5D7C', availability: 'free', responsibilities: ['مراجعة الإيرادات والمصروفات', 'تجهيز تقارير الميزانية'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() }
+    { id: 'mem-3', name: 'خالد عبد العال', role: 'مدير الإنتاج والطباعة', deptId: 'dept-3', kind: 'virtual', color: '#C9741F', availability: 'busy', responsibilities: ['تجهيز الدروس والفيديوهات', 'تجميع ملفات المراجعة النهائية'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
+    { id: 'mem-4', name: 'هالة منير', role: 'مدير التسويق والمبيعات', deptId: 'dept-4', kind: 'virtual', color: '#5B3F8C', availability: 'free', responsibilities: ['حملات الواتساب', 'متابعة العملاء المحتملين'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
+    { id: 'mem-6', name: 'أحمد فتحي', role: 'مدير الإدارة', deptId: 'dept-1', kind: 'virtual', color: '#8C2F39', availability: 'busy', responsibilities: ['تشغيل ماكينات التصوير والطبع', 'ترتيب الأوراق وتجميع المطبوعات', 'ترتيب المحتوى التعليمي قبل الطباعة'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
+    { id: 'mem-8', name: 'طارق الشريف', role: 'مدير المالية والحسابات', deptId: 'dept-8', kind: 'virtual', color: '#2F5D7C', availability: 'free', responsibilities: ['مراجعة الإيرادات والمصروفات', 'تجهيز تقارير الميزانية'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() }
   ];
   // مساعدين (بيانات تجريبية) — ٢ لكل مدير + مسؤول خزنة في المخزن
   const asst = (id, name, deptId, mgrId, role, resp, color) => ({
@@ -96,7 +96,7 @@ export function seedState() {
     demo: true, lastUpdate: nowISO()
   });
   members.push(
-    asst('mem-1a', 'سكرتارية', 'dept-1', 'mem-owner', 'سكرتارية الإدارة', ['متابعة المهام المتأخرة', 'تجهيز تقرير اليوم'], '#0B3D33'),
+    asst('mem-1a', 'منى سعيد', 'dept-1', 'mem-owner', 'سكرتارية الإدارة', ['متابعة المهام المتأخرة', 'تجهيز تقرير اليوم'], '#0B3D33'),
   );
 
   members.push(
@@ -158,7 +158,7 @@ export function seedState() {
     { id: uid('rev'), amount: 800, date: '2026-11-28', source: 'proj-3', note: 'سنتر الأوائل', demo: true, createdAt: nowISO() }
   ];
   return {
-    version: 14,
+    version: 15,
     org: {
       name: 'الريان للخدمات التعليمية',
       field: 'خدمات تعليمية للمرحلة الإعدادية والثانوية',
@@ -185,7 +185,7 @@ export function loadState() {
 
 // v2/v3: أقسام الطباعة والمخزن + المسؤولين بتوعهم (بتشتغل مع أي حساب محفوظ ناقصه الأقسام دي)
 export function migrateState(s) {
-  if (!s || (s.version || 1) >= 14) return false;
+  if (!s || (s.version || 1) >= 15) return false;
   const seed = seedState();
   s.departments = s.departments || [];
   s.members = s.members || [];
@@ -345,6 +345,27 @@ export function migrateState(s) {
       if (goneM[h.nextOwnerId]) h.nextOwnerId = 'mem-3';
     });
     s.version = 14;
+  }
+  if ((s.version || 1) < 15) {
+    // v15: أسماء الفريق المعتمدة من ريّان
+    const NAMES = {
+      'mem-6': ['أحمد فتحي', 'مدير الإدارة', 'dept-1'],
+      'mem-1a': ['منى سعيد', 'سكرتارية الإدارة', null],
+      'mem-3': ['خالد عبد العال', 'مدير الإنتاج والطباعة', null],
+      'mem-4': ['هالة منير', 'مدير التسويق والمبيعات', null],
+      'mem-8': ['طارق الشريف', 'مدير المالية والحسابات', null],
+      'mem-reception': ['سارة إبراهيم', 'موظفة الاستقبال', null],
+      'mem-g1': ['محمود عبد الله', 'فرد الأمن', null],
+      'mem-cleaner': ['نادية حسن', 'عاملة النظافة', null],
+      'mem-buffet': ['هدى مصطفى', 'عاملة البوفيه', null]
+    };
+    (s.members || []).forEach((m) => {
+      const n = NAMES[m.id];
+      if (!n) return;
+      m.name = n[0]; m.role = n[1];
+      if (n[2]) m.deptId = n[2];
+    });
+    s.version = 15;
   }
   return true;
 }
