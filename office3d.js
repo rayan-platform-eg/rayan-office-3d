@@ -2854,8 +2854,8 @@ export class Office3D {
 
   buildReceptionSign() {
     const lab = this.labelSprite('الاستقبال', '#0B3D33');
-    lab.position.set(19.0, 2.35, -2.6);
-    lab.scale.set(3.2, 0.9, 1);
+    lab.position.set(19.0, 2.95, -2.95);
+    lab.scale.set(1.5, 0.42, 1);
     this.scene.add(lab);
   }
 
