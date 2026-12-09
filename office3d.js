@@ -920,8 +920,8 @@ export class Office3D {
     if (member.kind === 'client') return 'عميل';
     if (member.id === 'mem-vault') return 'محاسب';
     const map = {
-      'dept-1': 'الإدارة', 'dept-2': 'التشغيل', 'dept-3': 'الإنتاج',
-      'dept-4': 'البيع والتسويق', 'dept-5': 'خدمة العملاء', 'dept-6': 'الطباعة',
+      'dept-1': 'الإدارة', 'dept-2': 'التشغيل', 'dept-3': 'الإنتاج والطباعة',
+      'dept-4': 'التسويق والمبيعات', 'dept-5': 'خدمة العملاء', 'dept-6': 'الطباعة',
       'dept-7': 'المخزن', 'dept-8': 'محاسب', 'dept-9': 'الموارد البشرية', 'dept-10': 'الجودة'
     };
     return map[member.deptId] || 'فريق العمل';
