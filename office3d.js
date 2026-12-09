@@ -243,15 +243,16 @@ export class Office3D {
       screenFace: new M({ color: 0xFFFFFF, roughness: 0.18, metalness: 0.05, emissive: 0xFFFFFF, emissiveIntensity: 0.42 }),
       paper: new M({ map: (() => {
         try {
-          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const c = document.createElement('canvas'); c.width = 512; c.height = 512;
           const g = c.getContext('2d');
-          g.fillStyle = '#FDFBF3'; g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = '#E4DCC8'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 250);
+          g.fillStyle = '#FDFBF3'; g.fillRect(0, 0, 512, 512);
+          g.strokeStyle = '#E4DCC8'; g.lineWidth = 10; g.strokeRect(6, 6, 500, 500);
           g.textAlign = 'center'; g.fillStyle = '#0B3D33';
-          g.font = 'bold 34px Tahoma, sans-serif';
-          g.fillText('شركة الريان', 128, 112);
-          g.fillStyle = '#A9811A'; g.font = '20px Tahoma, sans-serif';
-          g.fillText('للخدمات التعليمية', 128, 148);
+          g.font = 'bold 116px Tahoma, sans-serif';
+          g.fillText('شركة الريان', 256, 240);
+          g.fillStyle = '#A9811A'; g.fillRect(116, 284, 280, 10);
+          g.fillStyle = '#8A7A55'; g.font = '46px Tahoma, sans-serif';
+          g.fillText('للخدمات التعليمية', 256, 360);
           const t = new THREE.CanvasTexture(c);
           t.colorSpace = THREE.SRGBColorSpace;
           t.anisotropy = 4;
@@ -497,15 +498,15 @@ export class Office3D {
     monFace.position.set(-1.3, 1.44, -0.12); monFace.rotation.y = 0.25; g.add(monFace);
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 8), this.mat.metal);
     stand.position.set(-1.3, 1.29, -0.15); g.add(stand);
-    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.012, 0.24), this.mat.paper);
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.012, 0.34), this.mat.paper);
     paper.position.set(0.6, 1.19, 0.1); paper.rotation.y = -0.2; paper.castShadow = true; g.add(paper);
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 12), this.mat.white);
     cup.position.set(1.5, 1.24, 0.05); cup.castShadow = true; g.add(cup);
     const signTex = this.textTexture('الاستقبال', { w: 640, h: 200, bg: '#FBF6EC', color: '#0B3D33', size: 104, weight: 900, family: '"Noto Kufi Arabic", Cairo, sans-serif' });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.31), new THREE.MeshBasicMaterial({ map: signTex }));
-    sign.position.set(0, 2.4, -0.35); g.add(sign);
-    const board = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.5, 0.08), this.mat.woodDark);
-    board.position.set(0, 2.4, -0.42); g.add(board);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.81), new THREE.MeshBasicMaterial({ map: signTex }));
+    sign.position.set(0, 2.72, -2.52); g.add(sign);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.95, 0.08), this.mat.woodDark);
+    board.position.set(0, 2.72, -2.59); g.add(board);
     g.position.set(19, 0, 0);
     this.scene.add(g);
     this.reception = g;
@@ -2973,7 +2974,6 @@ export class Office3D {
       this.manifest = r[2];
       this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65)].filter(Boolean);
       this.spawnTeamModels();
-      this.buildReceptionSign();
       this.loadGuards();
       window.__heroOk = { templates: this.templates.length };
     }).catch((e) => { window.__heroErr = String((e && e.message) || e); });
@@ -3013,6 +3013,7 @@ export class Office3D {
         overview: [-3, 1.0, -4, 34, 0.55, 0.95],
         reception: [17.5, 1.2, 2.5, 7, 0.95, 1.15],
         gate: [0, 1.1, 18.0, 9, 0.3, 1.1],
+        paper: [19.35, 1.19, 0.12, 1.15, 0.08, 1.32],
         top: [0, 0, 0, 44, 0.0, 0.18]
       }[q || ''];
       if (P) {
