@@ -3098,6 +3098,27 @@ export class Office3D {
     };
   }
 
+  setFlat(on) {
+    this.flat = !!on;
+    const h = this.homeView();
+    if (on) {
+      // عرض 2D: كاميرا من فوق بالظبط
+      this.cam.target.set(h.target.x, 0, h.target.z);
+      this.cam.radius = Math.max(46, h.radius);
+      this.cam.theta = 0;
+      this.cam.phi = 0.02;
+    } else {
+      this.cam.target.copy(h.target);
+      this.cam.radius = h.radius;
+      this.cam.theta = h.theta;
+      this.cam.phi = h.phi;
+    }
+    this.fly = null;
+    this.applyCamera();
+    if (this.renderer) this.renderer.render(this.scene, this.camera);
+    return this.flat;
+  }
+
   applyCamera() {
     const { target, radius, theta, phi } = this.cam;
     const x = target.x + radius * Math.sin(phi) * Math.sin(theta);
@@ -3154,6 +3175,7 @@ export class Office3D {
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
+      if (this.flat) { lastX = e.clientX; lastY = e.clientY; return; }
       this.cam.theta -= dx * 0.005;
       this.cam.phi = clamp(this.cam.phi - dy * 0.004, 0.22, 1.56);
       this.fly = null;

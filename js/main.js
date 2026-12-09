@@ -185,7 +185,7 @@ function applyView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   document.querySelectorAll('#tabs button, #bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   const b3 = document.getElementById('btn3d'), b2 = document.getElementById('btn2d');
-  if (b3 && b2) { b3.classList.toggle('on', name === 'office'); b2.classList.toggle('on', name !== 'office'); }
+  if (b3 && b2 && name !== 'office') { b3.classList.remove('on'); b2.classList.remove('on'); }
   if (name === 'office') { office?.resize(); }
 }
 function setView(name, opts) {
@@ -218,8 +218,16 @@ function bindChrome() {
   $('btnExport').addEventListener('click', exportJSON);
   $('revMonth').addEventListener('change', () => renderRevenue(state, els));
 
-  $('btn3d').addEventListener('click', () => { $('btn3d').classList.add('on'); $('btn2d').classList.remove('on'); setView('office'); });
-  $('btn2d').addEventListener('click', () => { $('btn2d').classList.add('on'); $('btn3d').classList.remove('on'); setView('board'); });
+  $('btn3d').addEventListener('click', () => {
+    $('btn3d').classList.add('on'); $('btn2d').classList.remove('on');
+    setView('office', { noPush: true });
+    if (office) office.setFlat(false);
+  });
+  $('btn2d').addEventListener('click', () => {
+    $('btn2d').classList.add('on'); $('btn3d').classList.remove('on');
+    setView('office', { noPush: true });
+    if (office) office.setFlat(true);
+  });
   $('btnTour')?.addEventListener('click', () => { if (office) office.toggleTour(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
   window.addEventListener('resize', () => office?.resize());

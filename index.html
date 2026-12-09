@@ -17,6 +17,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* كشف نسخة جديدة: لو الملف المنشور أحدث من اللي في الكاش، نعيد التحميل بنسخة جديدة */
+(function () {
+  try {
+    fetch('/build.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.b) return;
+        var k = 'rayan_build', cur = null;
+        try { cur = localStorage.getItem(k); } catch (e) {}
+        if (cur !== d.b) {
+          try { localStorage.setItem(k, d.b); } catch (e) {}
+          if (cur) {
+            var u = new URL(location.href);
+            u.searchParams.set('b', d.b);
+            location.replace(u.toString());
+          }
+        }
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <div id="app">
