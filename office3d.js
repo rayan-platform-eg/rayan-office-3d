@@ -241,7 +241,23 @@ export class Office3D {
       fabricDark: new M({ color: 0x565B61, roughness: 0.95 }),
       screen: new M({ color: 0x0A1219, roughness: 0.22, metalness: 0.25, emissive: 0x123D57, emissiveIntensity: 0.85 }),
       screenFace: new M({ color: 0xFFFFFF, roughness: 0.18, metalness: 0.05, emissive: 0xFFFFFF, emissiveIntensity: 0.42 }),
-      paper: new M({ color: 0xFDFBF3, roughness: 0.92 }),
+      paper: new M({ map: (() => {
+        try {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const g = c.getContext('2d');
+          g.fillStyle = '#FDFBF3'; g.fillRect(0, 0, 256, 256);
+          g.strokeStyle = '#E4DCC8'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 250);
+          g.textAlign = 'center'; g.fillStyle = '#0B3D33';
+          g.font = 'bold 34px Tahoma, sans-serif';
+          g.fillText('شركة الريان', 128, 112);
+          g.fillStyle = '#A9811A'; g.font = '20px Tahoma, sans-serif';
+          g.fillText('للخدمات التعليمية', 128, 148);
+          const t = new THREE.CanvasTexture(c);
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 4;
+          return t;
+        } catch (e) { window.__paperErr = String(e && e.message || e); return null; }
+      })(), color: 0xFFFFFF, roughness: 0.92 }),
       glass: new M({ color: 0xDCEFE6, transparent: true, opacity: 0.18, roughness: 0.06, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false }),
       wall: new M({ color: 0xFAF7F0, roughness: 0.96 }),
       wallOuter: new M({ color: 0xBDB19C, roughness: 0.96 }),
