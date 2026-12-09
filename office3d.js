@@ -456,7 +456,6 @@ export class Office3D {
     this.buildSideWallArt();
     this.buildWallShelves();
     this.buildPlants();
-    this.buildVault();
     this.buildMeetingRoom();
     this.buildNook();
     this.buildCeilingLights();
@@ -490,7 +489,7 @@ export class Office3D {
     sign.position.set(0, 2.72, -2.52); g.add(sign);
     const board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.95, 0.08), this.mat.woodDark);
     board.position.set(0, 2.72, -2.59); g.add(board);
-    g.position.set(19, 0, 0);
+    g.position.set(0, 0, 11);
     this.scene.add(g);
     this.reception = g;
   }
@@ -702,33 +701,10 @@ export class Office3D {
     this.instanced(new THREE.SphereGeometry(0.34, 10, 8), this.mat.leafDark, leaves2);
   }
 
-  buildVault() {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.7, 1.2), this.mat.green);
-    body.position.y = 0.85; body.castShadow = true; body.receiveShadow = true; g.add(body);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.26, 0.08), this.mat.accent);
-    door.position.set(0, 0.95, 0.62); door.castShadow = true; g.add(door);
-    const dial = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 10, 22), this.mat.metal);
-    dial.position.set(0, 0.95, 0.69); g.add(dial);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8), this.mat.metal);
-    handle.rotation.z = Math.PI / 2; handle.position.set(0, 0.52, 0.69); g.add(handle);
-    const label = this.labelSprite('الحسابات', '#A9811A');
-    label.position.set(0, 2.5, 0);
-    label.scale.set(2.4, 0.63, 1);
-    g.add(label);
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.0, 1.6),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    hit.position.y = 1; hit.userData.vault = true;
-    g.add(hit);
-    this.pickables.push(hit);
-    g.position.set(19.6, 0, 8.2);
-    this.scene.add(g);
-    this.vaultPos = g.position.clone();
-  }
 
   buildMeetingRoom() {
     const room = new THREE.Group();
-    const x0 = 14.5, x1 = 23, z0 = -16.5, z1 = -9;
+    const x0 = -4.3, x1 = 4.3, z0 = -22.4, z1 = -15.0;
     const w = x1 - x0, d = z1 - z0;
     const cx = x0 + w / 2, cz = z0 + d / 2;
 
@@ -1130,85 +1106,14 @@ export class Office3D {
   }
 
   /* ---------------- غرفة الحسابات: خزنة مدمجة + أمين خزنة ---------------- */
-  buildVaultRoom(grp) {
-    // خزنة حديد مدمجة في الحيطة الشمال (جوه الحيطة نفسها)
-    const safe = new THREE.Group();
-    safe.position.set(-4.78, 0, -0.7);
-    safe.rotation.y = Math.PI / 2;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 0.42), this.mat.darkMetal);
-    body.position.set(0, 1.15, 0.1); body.castShadow = true; body.receiveShadow = true; safe.add(body);
-    const door = new THREE.Mesh(bevelBox(1.78, 1.96, 0.12, 0.03), this.mat.metal);
-    door.position.set(0, 1.15, 0.32); door.castShadow = true; safe.add(door);
-    const dial = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.042, 10, 22), this.mat.accent);
-    dial.position.set(0.42, 1.38, 0.39); safe.add(dial);
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 10), this.mat.darkMetal);
-    knob.rotation.x = Math.PI / 2; knob.position.set(0.42, 1.38, 0.41); safe.add(knob);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 8), this.mat.accent);
-    handle.position.set(-0.32, 1.2, 0.4); safe.add(handle);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.05), this.mat.darkMetal);
-    pad.position.set(-0.62, 1.5, 0.39); safe.add(pad);
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6),
-      new THREE.MeshStandardMaterial({ color: 0x2FBF7F, emissive: 0x1F8F5F, emissiveIntensity: 1.6, roughness: 0.4 }));
-    led.position.set(-0.62, 1.72, 0.4); safe.add(led);
-    // فتحة/عتلة أرضية + إضاءة فوق الحسابات
-    const lampBar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0xFFF3D6, emissive: 0xFFE7B0, emissiveIntensity: 1.1, roughness: 0.6 }));
-    lampBar.position.set(0, 2.42, 0.3); safe.add(lampBar);
-    const vlab = this.labelSprite('الحسابات', '#A9811A');
-    vlab.position.set(0, 2.78, 0.26);
-    vlab.scale.set(1.9, 0.5, 1);
-    safe.add(vlab);
-    grp.add(safe);
-
-    // مكتب أمين الحسابات + كرسي + كمبيوتر + درج فلوس + دفتر إيرادات
-    const desk = new THREE.Group();
-    desk.position.set(-3.25, 0, 1.9);
-    const top = new THREE.Mesh(bevelBox(0.78, 0.07, 2.05, 0.02), this.mat.woodLight);
-    top.position.y = 0.76; top.castShadow = true; top.receiveShadow = true; desk.add(top);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 1.9), this.mat.wood);
-    panel.position.set(-0.34, 0.4, 0); panel.castShadow = true; desk.add(panel);
-    const modesty = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.5, 0.05), this.mat.wood);
-    modesty.position.set(0, 0.5, -0.98); desk.add(modesty);
-    const drawerBox = new THREE.Mesh(bevelBox(0.5, 0.2, 0.46, 0.015), this.mat.darkMetal);
-    drawerBox.position.set(-0.05, 0.87, 0.62); drawerBox.castShadow = true; desk.add(drawerBox);
-    const drawerFace = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.04), this.mat.metal);
-    drawerFace.position.set(-0.05, 0.87, 0.86); desk.add(drawerFace);
-    const ledger = new THREE.Mesh(bevelBox(0.34, 0.05, 0.46, 0.012), this.mat.sheet);
-    ledger.position.set(0.06, 0.82, 0.1); ledger.rotation.y = 0.12; ledger.castShadow = true; desk.add(ledger);
-    const ledgerTop = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.4), this.mat.green);
-    ledgerTop.position.set(0.06, 0.85, 0.1); ledgerTop.rotation.y = 0.12; desk.add(ledgerTop);
-    const mon = new THREE.Mesh(bevelBox(0.62, 0.4, 0.05, 0.012), this.mat.darkMetal);
-    mon.position.set(-0.2, 1.18, -0.5); mon.rotation.y = -Math.PI / 2; mon.castShadow = true; desk.add(mon);
-    const monFace = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.34), this.mat.screenFace);
-    monFace.position.set(-0.23, 1.18, -0.5); monFace.rotation.y = -Math.PI / 2; desk.add(monFace);
-    const monStand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.16, 10), this.mat.metal);
-    monStand.position.set(-0.2, 0.87, -0.5); desk.add(monStand);
-    const keyb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.16), this.mat.darkMetal);
-    keyb.position.set(0.02, 0.8, -0.5); desk.add(keyb);
-    grp.add(desk);
-
-    // كرسي أمين الحسابات
-    const ch = new THREE.Group();
-    ch.position.set(-2.35, 0, 1.9); ch.rotation.y = -Math.PI / 2;
-    const cs = new THREE.Mesh(bevelBox(0.52, 0.08, 0.5, 0.028), this.mat.fabricDark);
-    cs.position.y = 0.47; cs.castShadow = true; ch.add(cs);
-    const cb = new THREE.Mesh(bevelBox(0.46, 0.5, 0.07, 0.026), this.mat.fabricDark);
-    cb.position.set(0, 0.8, 0.26); cb.castShadow = true; ch.add(cb);
-    const cp = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.34, 8), this.mat.metal);
-    cp.position.y = 0.24; ch.add(cp);
-    grp.add(ch);
-
-  }
 
   /* ---------------- departments: workstations ---------------- */
   deptSlots(n) {
     // شبكة غرف منفصلة: 3 أعمدة × 3 صفوف، بينها ممرات واضحة
-    const xs = [-16, -3.5, 9];
-    const zs = [-19, -9.5, 0, 9.5];
-    const out = [];
-    for (let zi = 0; zi < zs.length && out.length < n; zi++) {
-      for (let xi = 0; xi < xs.length && out.length < n; xi++) out.push({ x: xs[xi], z: zs[zi] });
-    }
+    // ٢ شمال + ٢ يمين، وغرفة المدير في النص قدام
+    const side = [{ x: -13, z: -12 }, { x: -13, z: -1 }, { x: 13, z: -12 }, { x: 13, z: -1 }];
+    const out = side.slice(0, Math.min(n, 4));
+    if (n > 4) out.push({ x: 0, z: -1 });
     return out;
   }
 
@@ -1221,7 +1126,8 @@ export class Office3D {
 
     const depts = this.state?.departments || [];
     const members = this.state?.members || [];
-    const slots = this.deptSlots(depts.length);
+    const rooms = depts.concat([{ id: 'mgr-office', name: 'مكتب المدير', color: '#A9811A', type: 'manager' }]);
+    const slots = this.deptSlots(rooms.length);
 
     const T = { top: [], leg: [], modesty: [], pedestal: [], drawer: [], tray: [], mat: [], monBody: [], monFace: [], monStand: [], keyb: [], mouse: [], paper: [], cup: [], lampShade: [] };
     const C = { seat: [], back: [], post: [], arm: [], caster: [] };
@@ -1272,7 +1178,7 @@ export class Office3D {
     const nk = { seat: [], back: [], arm: [], top: [], leg: [], rug: [] };
     const tvAtlas = this.tvAtlas(depts);
     const RW = 10, RD = 8, RWH = 3.4, DOORW = 2.2;
-    depts.forEach((dept, i) => {
+    rooms.forEach((dept, i) => {
       const slot = slots[i];
       const grp = new THREE.Group();
       grp.position.set(slot.x, 0, slot.z);
@@ -1356,7 +1262,7 @@ export class Office3D {
       grp.add(label);
       grp.userData.label = label;
 
-      grp.userData.deptId = dept.id;
+      if (dept.id !== 'mgr-office') grp.userData.deptId = dept.id;
       grp.userData.center = new THREE.Vector3(slot.x, 0.5, slot.z);
       this.scene.add(grp);
       this.deptGroups.set(dept.id, grp);
@@ -1365,20 +1271,23 @@ export class Office3D {
       else if (dept.type === 'store') this.buildStoreZone(grp);
 
       // شاشة تلفزيون + ركن جلوس + (لو خزنة) خزنة مدمجة ومكتب أمين الحسابات
-      this.buildRoomTV(grp, dept, i, tvAtlas);
+      this.buildRoomTV(grp, dept, Math.min(i, 3), tvAtlas);
       this.roomNook(nk, slot);
-      if (dept.type === 'store') this.buildVaultRoom(grp);
 
       // workstations: 3 in the front row, a second row only when the team needs it
       const seatStart = seats.length;
       const count = members.filter(m => m.deptId === dept.id && !m.station).length;
       const perRow = 3;
       const rows = dept.type === 'store' ? 1 : Math.max(1, Math.ceil(Math.max(count, 1) / perRow));
-      for (let r = 0; r < rows; r++) {
-        for (let k = 0; k < perRow; k++) {
-          const dx = (k - 1) * 1.9;
-          const dz = r === 0 ? -1.55 : 1.35;
-          addStation(slot.x + dx, slot.z + dz, 0);
+      if (dept.type === 'manager') {
+        addStation(slot.x, slot.z - 1.55, 0);
+      } else {
+        for (let r = 0; r < rows; r++) {
+          for (let k = 0; k < perRow; k++) {
+            const dx = (k - 1) * 1.9;
+            const dz = r === 0 ? -1.55 : 1.35;
+            addStation(slot.x + dx, slot.z + dz, 0);
+          }
         }
       }
       if (dept.type === 'store') {
@@ -1820,7 +1729,7 @@ export class Office3D {
           new THREE.Vector3(x, 0, z),
           new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)),
           new THREE.Vector3(hgt, hgt, hgt)),
-        hidden: false
+        hidden: true   // الجسم القديم مخفي دايمًا — البديل هو موديل GLB الواقعي
       });
 
       // وش كوميك (تكستشر) على رقعة كروية ملزوقة على الراس
@@ -2798,7 +2707,7 @@ export class Office3D {
       p.hidden = true;
       const FIX = {
         // الاستقبال: جوه الكاونتر ووشها للزوار
-        'mem-reception': { x: 19.0, z: -1.0, yaw: Math.PI },
+        'mem-reception': { x: 0, z: 9.5, yaw: Math.PI },
         // الأمن: قدام البوابة الرئيسية من بره
         'mem-g1': { x: 0, z: 22.6, yaw: Math.PI },
         // عامل البوفيه: ركن البوفيه
@@ -2806,7 +2715,9 @@ export class Office3D {
         // النظافة: مسار متحرك بين الأقسام
         'mem-cleaner': { x: -18, z: -4.75, yaw: Math.PI / 2, pace: { from: -18, to: 9 } },
         // السكرتارية: جوه غرفة الإدارة
-        'mem-1a': { x: -16.4, z: -20.4, yaw: 0 }
+        'mem-1a': { x: -16.4, z: -20.4, yaw: 0 },
+        // المدير العام: جوه غرفته في النص
+        'mem-owner': { x: 0, z: -1.4, yaw: Math.PI }
       }[p.member && p.member.id];
       if (FIX) {
         p.pos.x = FIX.x; p.pos.z = FIX.z; p.yaw = FIX.yaw;
@@ -2971,8 +2882,8 @@ export class Office3D {
       const qs = new URLSearchParams(location.search);
       const q = qs.get('cam');
       const P = {
-        overview: [-3, 1.0, -4, 34, 0.55, 0.95],
-        reception: [17.5, 1.2, 2.5, 7, 0.95, 1.15],
+        overview: [0, 0.6, -3.5, 38, 0.35, 0.85],
+        reception: [0, 1.25, 7.0, 7.5, 0.15, 1.1],
         gate: [0, 1.1, 18.0, 9, 0.3, 1.1],
         paper: [19.35, 1.19, 0.12, 1.15, 0.08, 1.32],
         at: [+(qs.get('x') || 0), +(qs.get('y') || 1.15), +(qs.get('z') || 0), +(qs.get('r') || 3), +(qs.get('th') || 0.1), +(qs.get('ph') || 1.25)],
@@ -3069,7 +2980,7 @@ export class Office3D {
       return;
     }
     if (kind === 'meeting') { this.flyTo({ target: this.meeting.center.clone(), radius: 13, theta: 0.55, phi: 0.9 }); return; }
-    if (kind === 'reception') { this.flyTo({ target: new THREE.Vector3(19, 1, 0), radius: 8, theta: 0.9, phi: 1.1 }); return; }
+    if (kind === 'reception') { this.flyTo({ target: new THREE.Vector3(0, 1, 11), radius: 8, theta: 0.9, phi: 1.1 }); return; }
     if (kind === 'vault') {
       const p = this.vaultPos || new THREE.Vector3(9.8, 1, 8);
       this.flyTo({ target: new THREE.Vector3(p.x, 1.2, p.z), radius: 8, theta: 0.1, phi: 0.95 });
@@ -3163,7 +3074,7 @@ export class Office3D {
         const [a, b] = [...pointers.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (pinchDist) {
-          this.cam.radius = clamp(this.cam.radius * (pinchDist / Math.max(d, 1)), 6, 62);
+          this.cam.radius = clamp(this.cam.radius * (pinchDist / Math.max(d, 1)), 1.1, 95);
           this.fly = null;
           this.applyCamera();
         }
@@ -3193,7 +3104,7 @@ export class Office3D {
     el.addEventListener('pointercancel', onUp);
     const onWheel = (e) => {
       e.preventDefault();
-      this.cam.radius = clamp(this.cam.radius + Math.sign(e.deltaY) * 2.4, 6, 62);
+      this.cam.radius = clamp(this.cam.radius + Math.sign(e.deltaY) * Math.max(0.7, this.cam.radius * 0.13), 1.1, 95);
       this.fly = null;
       this.applyCamera();
     };
@@ -3216,6 +3127,13 @@ export class Office3D {
     const hits = ray.intersectObjects(this.pickables, false);
     if (!hits.length) return;
     const obj = hits[0].object;
+    // دوسة على أي عنصر تقرّب عليه
+    if (hits[0].point) {
+      this.fly = null;
+      this.cam.target.lerp(hits[0].point, 0.7);
+      this.cam.radius = clamp(this.cam.radius * 0.5, 1.1, 95);
+      this.applyCamera();
+    }
     const memberId = obj.userData.memberId || (obj.parent && obj.parent.userData.memberId);
     const deptId = obj.userData.deptId;
     // defer so the panel does not open underneath the same click that opened it

@@ -9,7 +9,7 @@ import {
   renderRevenue, memberPanel, deptPanel, taskPanel
 } from './views.js';
 import { modal, memberForm, deptForm, taskForm, handoffForm, leadForm, revenueForm, shareLinkModal } from './modals.js';
-import { Office3D, webglAvailable } from '../office3d.js';
+import { Office3D, webglAvailable } from '../office3d.js?v=175';
 
 let state = null;
 let office = null;
