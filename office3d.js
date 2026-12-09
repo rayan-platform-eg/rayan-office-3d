@@ -516,15 +516,6 @@ export class Office3D {
     rug.rotation.x = -Math.PI / 2; rug.position.set(-19.5, 0.014, 13.9); rug.receiveShadow = true;
     this.scene.add(rug);
 
-    const table = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.8), this.mat.woodLight);
-    table.position.set(-19.5, 0.44, 14.1); table.castShadow = true; this.scene.add(table);
-    this.instanced(new THREE.CylinderGeometry(0.05, 0.05, 0.42, 8), this.mat.darkMetal, [
-      { x: -8.0, y: 0.21, z: 8.8 }, { x: -6.8, y: 0.21, z: 8.8 },
-      { x: -8.0, y: 0.21, z: 9.4 }, { x: -6.8, y: 0.21, z: 9.4 }
-    ]);
-    this.instanced(new THREE.BoxGeometry(0.3, 0.02, 0.22), this.mat.paper, [
-      { x: -7.5, y: 0.5, z: 9.05, ry: 0.3 }, { x: -7.1, y: 0.5, z: 9.2, ry: -0.2 }
-    ], { cast: false });
   }
 
   buildCoffeeCorner() {
@@ -815,8 +806,6 @@ export class Office3D {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.09, 10), this.mat.white);
       cup.position.set(-0.2 + i * 0.32, 0.5, 0.05 + i * 0.18); cup.castShadow = true; g.add(cup);
     }
-    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.22), this.mat.sheet);
-    mag.position.set(0.1, 0.47, 0.35); mag.rotation.y = 0.3; g.add(mag);
 
     const plant = new THREE.Group();
     plant.position.set(2.3, 0, -1.3);
@@ -2002,7 +1991,7 @@ export class Office3D {
     });
 
     // بناء الـ InstancedMesh
-    for (const [key, b] of this.peopleBuckets) {
+    for (const [key, b] of (this.spritesMode ? [] : this.peopleBuckets)) {
       const im = new THREE.InstancedMesh(b.geo, b.mat, b.items.length);
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       const col = new THREE.Color();
@@ -2123,6 +2112,7 @@ export class Office3D {
     force = force || moved;
     const local = new THREE.Matrix4(), world = new THREE.Matrix4();
     for (const b of this.peopleBuckets.values()) {
+      if (!b.mesh) continue;   // الأجسام القديمة متبنيتش (GLB بس)
       if (!b.dynamic && !force) continue;
       b.items.forEach((it, i) => {
         const p = this.people[it.pi];
@@ -2709,7 +2699,7 @@ export class Office3D {
         // الاستقبال: جوه الكاونتر ووشها للزوار
         'mem-reception': { x: 0, z: 9.5, yaw: Math.PI },
         // الأمن: قدام البوابة الرئيسية من بره
-        'mem-g1': { x: 0, z: 22.6, yaw: Math.PI },
+        'mem-g1': { x: 0, z: 22.6, yaw: Math.PI, pace: { from: -3.4, to: 3.4 } },
         // عامل البوفيه: ركن البوفيه
         'mem-buffet': { x: 22.7, z: 16.5, yaw: Math.PI },
         // النظافة: مسار متحرك بين الأقسام
@@ -2754,7 +2744,7 @@ export class Office3D {
     const buf = this.people.find((p) => p.member && (p.member.id === 'buf-1' || p.member.id === 'mem-buffet'));
     const walker = this.people.find((p) => p.member && p.member.id === 'mem-2');
     const jobs = [];
-    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/soldier.glb?v=2', person: p, h: 1.80, anim: true }));
+    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/m_sec_navy.glb?v=1', person: p, h: 1.80, anim: true }));
     guards.slice(1).forEach((p) => { p.hidden = true; });
 
     window.__jobIds = jobs.map((j) => (j.person.member && j.person.member.id) || '?');
@@ -3055,7 +3045,7 @@ export class Office3D {
     this._keys = keys;
     let dragging = false, moved = 0, lastX = 0, lastY = 0;
     const pointers = new Map();
-    let pinchDist = 0;
+    let pinchDist = 0, lastTap = 0, lastTapX = 0, lastTapY = 0;
 
     const onDown = (e) => {
       if (this.tour) this.stopTour();
@@ -3095,7 +3085,12 @@ export class Office3D {
     const onUp = (e) => {
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinchDist = 0;
-      if (dragging && moved < 8) this.pick(e.clientX, e.clientY);
+      if (dragging && moved < 8) {
+        const now = performance.now();
+        const dbl = (now - lastTap < 380) && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 44;
+        lastTap = dbl ? 0 : now; lastTapX = e.clientX; lastTapY = e.clientY;
+        this.pick(e.clientX, e.clientY, dbl);
+      }
       dragging = false;
     };
     el.addEventListener('pointerdown', onDown);
@@ -3119,7 +3114,7 @@ export class Office3D {
     };
   }
 
-  pick(cx, cy) {
+  pick(cx, cy, dbl) {
     const rect = this.canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
     const ray = new THREE.Raycaster();
@@ -3138,8 +3133,9 @@ export class Office3D {
     const deptId = obj.userData.deptId;
     // defer so the panel does not open underneath the same click that opened it
     if (obj.userData.vault && this.opts.onSelectVault) { setTimeout(() => this.opts.onSelectVault(), 0); return; }
+    if (!dbl) return;   // دوسة واحدة = تقريب بس
     if (memberId && this.opts.onSelectMember) setTimeout(() => this.opts.onSelectMember(memberId), 0);
-    else if (deptId && this.opts.onSelectDept) setTimeout(() => this.opts.onSelectDept(deptId), 0);
+    else if (deptId) this.focus('dept', deptId);
   }
 
   resize() {
