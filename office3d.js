@@ -2339,6 +2339,18 @@ export class Office3D {
     const D = 0.13;   // سماكة المجسم ١٣ سم
 
     const mk = (name, H, opts) => {
+      // كل الشخصيات بقت موديلات GLB واقعية — مفيش كات-أوتس كرتونية
+      const ghost = new THREE.Object3D();
+      ghost.visible = false;
+      this.scene.add(ghost);
+      const rec = Object.assign({
+        mesh: ghost, H: 1, phase: 0, seg: 0, waitT: 0,
+        speed: 0, path: null, sit: false, prop: null, wheelProp: null, yaw: 0, cup: null
+      }, opts || {});
+      this.spriteMeshes.push(rec);
+      return rec;
+    };
+    const mkUnused = (name, H, opts) => {
       const data = SH[name];
       let mesh = null;
       if (data && data.outer && data.outer.length > 2) {
@@ -2469,7 +2481,7 @@ export class Office3D {
       { x: -9, z: 3.5, wait: 2 }, { x: 2, z: 3.5, wait: 2.5 }
     ];
     cl.mesh.position.set(3, 0, 13.5);
-    cl.prop = this.makeMop();
+    // مفيش ممسحة كرتونية
 
     // عامل البوفيه ورا الكاونتر
     const bw = mk('role_waiter_tray_vest', 1.76);
@@ -2490,16 +2502,6 @@ export class Office3D {
       v.mesh.position.set(-1.6 + k * 3.2, 0, 19.4);
     }
 
-    // كرسي متحرك
-    const wc = mk('role_wheelchair_man', 1.62);
-    wc.speed = 0.42;
-    wc.path = [
-      { x: 2.4, z: 19.0, wait: 2.5 },
-      { x: 5, z: 11, wait: 1.5 },
-      { x: 11.5, z: 2.2, wait: 5 }
-    ];
-    wc.mesh.position.set(2.4, 0, 19.0);
-    wc.wheelProp = this.makeWheelchair();
 
     // عملاء قاعدين على الكنب (ماعدا المخزن والإنتاج والطباعة)
     [].forEach((id, k) => {
@@ -2623,29 +2625,6 @@ export class Office3D {
     return g;
   }
 
-  makeWheelchair() {
-    const g = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.52), this.mat.darkMetal);
-    seat.position.set(0, 0.48, 0);
-    g.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.07), this.mat.darkMetal);
-    back.position.set(0, 0.74, 0.26);
-    g.add(back);
-    for (const sx of [-0.33, 0.33]) {
-      const w = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 8, 18), this.mat.metal);
-      w.position.set(sx, 0.28, 0.02);
-      w.rotation.y = Math.PI / 2;
-      g.add(w);
-    }
-    for (const sx of [-0.2, 0.2]) {
-      const fw = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 6, 12), this.mat.metal);
-      fw.position.set(sx, 0.12, -0.34);
-      fw.rotation.y = Math.PI / 2;
-      g.add(fw);
-    }
-    this.scene.add(g);
-    return g;
-  }
 
   buildBuffet() {
     if (this._buffet) return;
@@ -2797,16 +2776,13 @@ export class Office3D {
       const male = false;
       heavyUsed++;
       // كل الفريق ستات من موديل Tripo الواقعي (تغيير لون اللبس) — ماعدا الأمن
-      const t = (p.member.isOwner && tpl[1]) ? tpl[1] : tpl[0];
+      const t = (idx % 3 === 1 && tpl[1]) ? tpl[1] : tpl[0];
       const ROLE_HEX = { 'mem-reception': '#243B55', 'mem-cleaner': '#4E6B57', 'mem-buffet': '#8A6A3A' };
       const hex = ROLE_HEX[p.member.id] || item.hex || '#4a4a4a';
-      const canvas = this.safeRecolor(t.base, hex, male);
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.flipY = t.flipY;
-      tex.anisotropy = 4;
+      const TINTS = [0xFFFFFF, 0xEDF1F5, 0xF6EFE6, 0xE9EFEA, 0xF3EDF6, 0xFFFFFF, 0xEFEAE2];
       const mat = t.material.clone();
-      mat.map = tex;
+      mat.map = t.material.map;
+      mat.color = new THREE.Color(TINTS[idx % TINTS.length]);
       const mesh = new THREE.Mesh(t.geometry, mat);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
@@ -2953,7 +2929,7 @@ export class Office3D {
     try { loader.setMeshoptDecoder(MeshoptDecoder); } catch (e) { window.__heroErr = 'meshopt: ' + e; }
     const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
     const man = fetch('models/manifest.json?v=2').then((r) => r.json()).catch(() => null);
-    Promise.all([load('models/char_woman.glb?v=3'), load('models/char_orig_02.glb?v=3'), man]).then((r) => {
+    Promise.all([load('models/char_f1.glb?v=1'), load('models/char_f2.glb?v=1'), man]).then((r) => {
       this.manifest = r[2];
       this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65)].filter(Boolean);
       this.spawnTeamModels();
@@ -2990,16 +2966,20 @@ export class Office3D {
     this.drawBoard();
     this.loadTeamModels();
     // ?cam=overview|reception|gate|top — كاميرا ثابتة للقطات
+    let camLock = false;
     try {
-      const q = new URLSearchParams(location.search).get('cam');
+      const qs = new URLSearchParams(location.search);
+      const q = qs.get('cam');
       const P = {
         overview: [-3, 1.0, -4, 34, 0.55, 0.95],
         reception: [17.5, 1.2, 2.5, 7, 0.95, 1.15],
         gate: [0, 1.1, 18.0, 9, 0.3, 1.1],
         paper: [19.35, 1.19, 0.12, 1.15, 0.08, 1.32],
+        at: [+(qs.get('x') || 0), +(qs.get('y') || 1.15), +(qs.get('z') || 0), +(qs.get('r') || 3), +(qs.get('th') || 0.1), +(qs.get('ph') || 1.25)],
         top: [0, 0, 0, 44, 0.0, 0.18]
       }[q || ''];
       if (P) {
+        camLock = true;
         const applyP = () => {
           this.cam.target.set(P[0], P[1], P[2]);
           this.cam.radius = P[3]; this.cam.theta = P[4]; this.cam.phi = P[5];
@@ -3011,7 +2991,7 @@ export class Office3D {
         setTimeout(applyP, 12000);
       }
     } catch (e) {}
-    if (first) this.focus('home');
+    if (first && !camLock) this.focus('home');
   }
 
   setQuality(q) {
