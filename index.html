@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B3D33">
+<title>الريان للخدمات التعليمية — المكتب الافتراضي 3D</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="الريان">
+<meta name="apple-mobile-web-app-title" content="الريان">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <img class="logo-h" src="img/logo.png" alt="الريان للخدمات التعليمية">
+      </div>
+      <div class="brand-text">
+        <strong id="brandName">الريان للخدمات التعليمية</strong>
+        <span>المقر الافتراضي — فريق ومهام</span>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-view="office" class="active">المكتب 3D</button>
+      <button data-view="board">لوحة المهام</button>
+      <button data-view="today">لوحة اليوم</button>
+      <button data-view="revenue" id="tabRevenue">الحسابات</button>
+      <button data-view="team">الفريق</button>
+      <button data-view="leads" id="tabLeads">العملاء المحتملون</button>
+      <button data-view="settings" id="tabSettings">الإعدادات</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="save-indicator" id="saveIndicator" title="بياناتك محفوظة على هذا الجهاز">تم الحفظ</span>
+      <label class="role-switch">
+        <span>الدخول كـ</span>
+        <select id="roleSelect" aria-label="تبديل الدور"></select>
+      </label>
+      <button class="icon-btn" id="btnExport" title="نسخة احتياطية من البيانات">⤓</button>
+      <button class="back-btn" id="btnBack" title="رجوع" aria-label="رجوع خطوة واحدة">→</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section id="view-office" class="view active">
+      <canvas id="scene"></canvas>
+      <div class="office-top">
+        <div class="quality-toggle">
+          <button id="btn3d" class="on">3D</button><button id="btn2d">2D</button><button id="btnTour" class="tour-btn" title="جولة درون تلقائية">تجول</button>
+        </div>
+      </div>
+      <div class="office-legend" id="officeLegend"></div>
+      <aside class="dept-rail" id="deptRail" aria-label="تنقل الأقسام">
+        <div class="rail-list" id="railList"></div>
+      </aside>
+      <div class="office-hint" id="officeHint">اسحب بالماوس أو بإصبعك للف المكتب، واضغط على أي شخص أو قسم.</div>
+      <div class="office-fallback" id="officeFallback" hidden></div>
+    </section>
+
+    <section id="view-board" class="view">
+      <div class="view-head">
+        <h2>لوحة المهام</h2>
+        <div class="view-head-actions">
+          <span class="hint" id="boardScope"></span>
+          <button class="btn primary" id="btnNewTask">+ مهمة جديدة</button>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <section id="view-today" class="view">
+      <div class="view-head">
+        <h2>لوحة اليوم</h2>
+        <span class="hint" id="todayDate"></span>
+      </div>
+      <div class="today-grid" id="todayGrid"></div>
+    </section>
+
+    <section id="view-revenue" class="view">
+      <div class="view-head">
+        <h2>الحسابات — الإيرادات</h2>
+        <div class="view-head-actions">
+          <select id="revMonth" class="month-select" aria-label="فلترة بالشهر"></select>
+          <button class="btn primary" id="btnNewRevenue">+ تسجيل إيراد</button>
+        </div>
+      </div>
+      <div class="rev-summary" id="revSummary"></div>
+      <div class="rev-list" id="revList"></div>
+    </section>
+
+    <section id="view-team" class="view">
+      <div class="view-head">
+        <h2>الفريق</h2>
+        <div class="view-head-actions">
+          <button class="btn primary" id="btnNewMember">+ عضو فريق</button>
+        </div>
+      </div>
+      <div class="team-grid" id="teamGrid"></div>
+    </section>
+
+    <section id="view-leads" class="view">
+      <div class="view-head">
+        <h2>العملاء المحتملون</h2>
+        <div class="view-head-actions">
+          <button class="btn primary" id="btnNewLead">+ عميل محتمل</button>
+        </div>
+      </div>
+      <div class="leads-list" id="leadsList"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="view-head"><h2>الإعدادات</h2></div>
+      <div class="settings-grid" id="settingsGrid"></div>
+    </section>
+
+    <section id="view-client" class="view">
+      <div class="view-head"><h2>بوابة العميل</h2><span class="hint" id="clientScope"></span></div>
+      <div class="client-portal" id="clientPortal"></div>
+    </section>
+
+  </main>
+
+  <aside class="side-panel" id="panel" aria-hidden="true">
+    <button class="panel-close" id="panelClose" aria-label="إغلاق">✕</button>
+    <div class="panel-body" id="panelBody"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-view="office" class="active">المكتب</button>
+    <button data-view="board">المهام</button>
+    <button data-view="today">اليوم</button>
+    <button data-view="revenue">الحسابات</button>
+    <button data-view="team">الفريق</button>
+    <button data-view="settings">إعدادات</button>
+  </nav>
+
+
+  <div class="welcome" id="welcome" hidden>
+    <div class="welcome-card">
+      <img class="logo-v" src="img/logo.png" alt="الريان للخدمات التعليمية">
+      <h2>أهلاً في مقرّك الافتراضي</h2>
+      <p>ادخل المكتب، شوف فريقك، واضغط على أي شخص أو قسم تتابع منه الشغل والمهام.</p>
+      <button class="btn primary" id="welcomeEnter">ادخل المكتب</button>
+      <div class="hint">البيانات اللي بتعدّلها بتتحفظ على الجهاز ده تلقائيًا.</div>
+    </div>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toasts"></div>
+</div>
+
+<script>window.__lastErr=[];window.addEventListener('error',function(e){window.__lastErr.push((e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||0));});window.addEventListener('unhandledrejection',function(e){window.__lastErr.push('rej: '+(e.reason&&e.reason.message||e.reason));});</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
