@@ -2744,7 +2744,7 @@ export class Office3D {
     const buf = this.people.find((p) => p.member && (p.member.id === 'buf-1' || p.member.id === 'mem-buffet'));
     const walker = this.people.find((p) => p.member && p.member.id === 'mem-2');
     const jobs = [];
-    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/tws_01.glb?v=1', person: p, h: 1.80, anim: false, hex: '#16283F' }));
+    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/char_m2.glb?v=1', person: p, h: 1.80, anim: false, hex: '#16283F' }));
     guards.slice(1).forEach((p) => { p.hidden = true; });
 
     window.__jobIds = jobs.map((j) => (j.person.member && j.person.member.id) || '?');
@@ -2779,6 +2779,10 @@ export class Office3D {
                 t2.flipY = !!m.map.flipY;
                 m.map = t2;
                 m.needsUpdate = true;
+              } else if (job.hex && m.color) {
+                // مفيش تكستشر: لو اللون دافي/أحمر نحوله للون الزي المطلوب
+                const c = m.color;
+                if (c.r > c.g * 1.18 && c.r > c.b * 1.18) { c.set(job.hex); m.needsUpdate = true; }
               }
             });
           });
