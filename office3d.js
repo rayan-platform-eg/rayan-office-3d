@@ -83,9 +83,6 @@ const STATION = {
 };
 /* عملاء البوفيه: قاعدين على الطربيزات وبيرشفوا من الكوباية (مش من فريق العمل) */
 const BUFFET_CLIENTS = [
-  { id: 'buf-1', name: 'عامل البوفيه', role: 'البوفيه', deptId: 'dept-1', color: '#8A6A3A', kind: 'staff', station: 'buffet', uniform: 'buffet', availability: 'free' },
-  { id: 'cli-1', name: 'عميل — أحمد', role: 'عميل', deptId: 'dept-1', color: '#8A6A3A', kind: 'client', station: 'buffet', availability: 'free' },
-  { id: 'cli-2', name: 'عميلة — منى', role: 'عميل', deptId: 'dept-1', color: '#8A6A3A', kind: 'client', station: 'buffet', gender: 'f', availability: 'free' }
 ];
 const TIES = [0x1F2E4A, 0xC2651F, 0x6B2230, 0x14565C, 0x24408E, 0x7A2E2E, 0x2B4A3A, 0x8A6A1E];
 /* الشخصيات الثابتة للمكتب — مبنية على الصور المرجعية (وش/شعر/بشرة/كرافتة)، والبدلة بلون القسم.
@@ -2796,12 +2793,12 @@ export class Office3D {
     this.people.forEach((p, idx) => {
       const isClient = p.member.kind === 'client';
       if (p.member.uniform === 'guard') return;   // الأمن ليهم موديل راجل
-      if (p.member.id === 'buf-1' || p.member.id === 'mem-buffet') return;   // عامل البوفيه راجل
-      const item = isClient ? { hex: '#5b6b7a', gender: (p.member.gender || 'male') } : (items[idx % (items.length || 1)] || {});
-      const male = String(item.gender || '').toLowerCase().startsWith('m');
-      if (!male) heavyUsed++;
-      const t = male ? (tpl[2] || tpl[0]) : ((!isClient && heavyUsed <= 2 && tpl[1]) ? tpl[1] : tpl[0]);
-      const hex = item.hex || '#4a4a4a';
+      const item = isClient ? { hex: '#5b6b7a' } : (items[idx % (items.length || 1)] || {});
+      const male = false;
+      heavyUsed++;
+      const t = (!isClient && heavyUsed <= 2 && tpl[1]) ? tpl[1] : tpl[0];
+      const ROLE_HEX = { 'mem-reception': '#243B55', 'mem-cleaner': '#4E6B57', 'mem-buffet': '#8A6A3A' };
+      const hex = ROLE_HEX[p.member.id] || item.hex || '#4a4a4a';
       const canvas = this.safeRecolor(t.base, hex, male);
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -2851,12 +2848,9 @@ export class Office3D {
     const buf = this.people.find((p) => p.member && (p.member.id === 'buf-1' || p.member.id === 'mem-buffet'));
     const walker = this.people.find((p) => p.member && p.member.id === 'mem-2');
     const jobs = [];
-    guards.forEach((p, i) => jobs.push({
-      url: i === 0 ? 'models/tws_01.glb?v=2' : 'models/tws_01.glb?v=2',
-      person: p, h: 1.80, pace: i === 1
-    }));
-    if (buf) jobs.push({ url: 'models/tws_07.glb?v=2', person: buf, h: 1.78, hex: '#2f4a6b' });
-    if (walker) jobs.push({ url: 'models/cesium_man.glb?v=2', person: walker, h: 1.76, anim: true });
+    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/soldier.glb?v=2', person: p, h: 1.80, anim: true }));
+    guards.slice(1).forEach((p) => { p.hidden = true; });
+
     window.__jobIds = jobs.map((j) => (j.person.member && j.person.member.id) || '?');
     jobs.forEach((job, ji) => {
       loader.load(job.url, (gltf) => {
@@ -2940,9 +2934,9 @@ export class Office3D {
     try { loader.setMeshoptDecoder(MeshoptDecoder); } catch (e) { window.__heroErr = 'meshopt: ' + e; }
     const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
     const man = fetch('models/manifest.json?v=2').then((r) => r.json()).catch(() => null);
-    Promise.all([load('models/char_woman.glb?v=2'), load('models/char_orig_02.glb?v=2'), load('models/tws_07.glb?v=2'), man]).then((r) => {
-      this.manifest = r[3];
-      this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65), this.makeTemplate(r[2], 1.78)].filter(Boolean);
+    Promise.all([load('models/char_woman.glb?v=3'), load('models/char_orig_02.glb?v=3'), man]).then((r) => {
+      this.manifest = r[2];
+      this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65)].filter(Boolean);
       this.spawnTeamModels();
       this.loadGuards();
       window.__heroOk = { templates: this.templates.length };

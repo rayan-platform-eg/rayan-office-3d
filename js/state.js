@@ -80,9 +80,7 @@ export function seedState() {
     d('التشغيل', '#0F5A4A', 2),
     d('الإنتاج', '#C9741F', 3),
     d('التسويق والمبيعات', '#5B3F8C', 4),
-    d('خدمة العملاء', '#1F6B4A', 5),
     d('الطباعة', '#8C2F39', 6, { type: 'print', flow: FLOW_PRINT }),
-    d('المخزن', '#A9811A', 7, { type: 'store', flow: FLOW_STORE }),
     d('المالية والحسابات', '#2F5D7C', 8),
     d('الموارد البشرية', '#7A3B5C', 9),
     d('الجودة والمتابعة', '#3F6B45', 10)
@@ -92,12 +90,7 @@ export function seedState() {
     { id: 'mem-2', name: 'مسؤول التشغيل', role: 'متابعة سير العمل', deptId: 'dept-2', kind: 'virtual', color: '#0F5A4A', availability: 'free', responsibilities: ['توزيع المهام على الأقسام', 'متابعة المواعيد المتأخرة'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
     { id: 'mem-3', name: 'مسؤول الإنتاج', role: 'تنفيذ المحتوى', deptId: 'dept-3', kind: 'virtual', color: '#C9741F', availability: 'busy', responsibilities: ['تجهيز الدروس والفيديوهات', 'تجميع ملفات المراجعة النهائية'], deliversTo: 'التشغيل', demo: true, lastUpdate: nowISO() },
     { id: 'mem-4', name: 'مسؤول التسويق', role: 'التسويق والمبيعات', deptId: 'dept-4', kind: 'virtual', color: '#5B3F8C', availability: 'free', responsibilities: ['حملات الواتساب', 'متابعة العملاء المحتملين'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-5', name: 'مسؤول خدمة العملاء', role: 'دعم الطلاب وأولياء الأمور', deptId: 'dept-5', kind: 'virtual', color: '#1F6B4A', availability: 'free', responsibilities: ['الرد على استفسارات الطلاب', 'تجميع ملاحظات المنصة'], deliversTo: 'التشغيل', demo: true, lastUpdate: nowISO() },
     { id: 'mem-6', name: 'مسؤول الطباعة', role: 'الطباعة وتجهيز المطبوعات', deptId: 'dept-6', kind: 'virtual', color: '#8C2F39', availability: 'busy', responsibilities: ['تشغيل ماكينات التصوير والطبع', 'ترتيب الأوراق وتجميع المطبوعات', 'ترتيب المحتوى التعليمي قبل الطباعة'], deliversTo: 'المخزن', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-7', name: 'مسؤول المخزن', role: 'استلام المطبوع وتخزينه', deptId: 'dept-7', kind: 'virtual', color: '#A9811A', availability: 'free', responsibilities: ['استلام المطبوع بعد الطباعة', 'تخزين وترتيب الأرصدة الورقية', 'تجهيز المطبوع للخروج'], deliversTo: 'الإنتاج والتسويق', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-8', name: 'مسؤول المالية', role: 'الحسابات والميزانيات', deptId: 'dept-8', kind: 'virtual', color: '#2F5D7C', availability: 'free', responsibilities: ['مراجعة الإيرادات والمصروفات', 'تجهيز تقارير الميزانية'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-9', name: 'مسؤول الموارد البشرية', role: 'شؤون الفريق', deptId: 'dept-9', kind: 'virtual', color: '#7A3B5C', availability: 'free', responsibilities: ['متابعة حضور الفريق', 'تجهيز ملفات التوظيف'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() },
-    { id: 'mem-10', name: 'مسؤول الجودة', role: 'متابعة الجودة', deptId: 'dept-10', kind: 'virtual', color: '#3F6B45', availability: 'busy', responsibilities: ['مراجعة جودة المخرجات', 'تسجيل الملاحظات والتعديلات'], deliversTo: 'الإدارة', demo: true, lastUpdate: nowISO() }
   ];
   // مساعدين (بيانات تجريبية) — ٢ لكل مدير + مسؤول خزنة في المخزن
   const asst = (id, name, deptId, mgrId, role, resp, color) => ({
@@ -107,26 +100,9 @@ export function seedState() {
   });
   members.push(
     asst('mem-1a', 'مساعد الإدارة — متابعة', 'dept-1', 'mem-owner', 'متابعة خطط العمل', ['متابعة المهام المتأخرة', 'تجهيز تقرير اليوم'], '#0B3D33'),
-    asst('mem-1b', 'مساعد الإدارة — تقارير', 'dept-1', 'mem-owner', 'تقارير الأداء', ['تجميع أرقام الأقسام', 'مراجعة الإيرادات اليومية'], '#0B3D33'),
     asst('mem-2a', 'مساعد التشغيل — توزيع', 'dept-2', 'mem-2', 'توزيع المهام', ['تحويل المهام للأقسام', 'متابعة المواعيد'], '#0F5A4A'),
-    asst('mem-2b', 'مساعد التشغيل — متابعة', 'dept-2', 'mem-2', 'متابعة التسليم', ['متابعة المهام المتأخرة', 'تنبيه أصحاب المهام'], '#0F5A4A'),
     asst('mem-3a', 'مساعد الإنتاج — محتوى', 'dept-3', 'mem-3', 'تجهيز المحتوى', ['تجهيز الدروس', 'تجميع ملفات المراجعة'], '#C9741F'),
-    asst('mem-3b', 'مساعد الإنتاج — مراجعة', 'dept-3', 'mem-3', 'مراجعة المخرجات', ['مراجعة الأسئلة', 'تصحيح الأخطاء'], '#C9741F'),
     asst('mem-4a', 'مساعد التسويق — حملات', 'dept-4', 'mem-4', 'حملات الواتساب', ['تجهيز رسائل الحملات', 'جدولة الإرسال'], '#5B3F8C'),
-    asst('mem-4b', 'مساعد التسويق — متابعة عملاء', 'dept-4', 'mem-4', 'متابعة العملاء المحتملين', ['متابعة العروض', 'تسجيل الردود'], '#5B3F8C'),
-    asst('mem-5a', 'مساعد خدمة العملاء — ردود', 'dept-5', 'mem-5', 'الرد على الاستفسارات', ['الرد على الطلاب', 'تسجيل الشكاوى'], '#1F6B4A'),
-    asst('mem-5b', 'مساعد خدمة العملاء — ملاحظات', 'dept-5', 'mem-5', 'تجميع الملاحظات', ['تجميع ملاحظات المنصة', 'رفع التقرير الأسبوعي'], '#1F6B4A'),
-    asst('mem-6a', 'مساعد الطباعة — تشغيل', 'dept-6', 'mem-6', 'تشغيل الماكينات', ['تشغيل ماكينات التصوير', 'مراقبة الأوراق'], '#8C2F39'),
-    asst('mem-6b', 'مساعد الطباعة — تجميع', 'dept-6', 'mem-6', 'تجميع المطبوعات', ['ترتيب المطبوعات', 'تسليم رزم الطباعة للمخزن'], '#8C2F39'),
-    asst('mem-7a', 'مساعد المخزن — أرصدة', 'dept-7', 'mem-7', 'متابعة الأرصدة', ['جرد الأرصدة الورقية', 'تحديث سجل المخزون'], '#A9811A'),
-    asst('mem-7b', 'مساعد المخزن — تجهيز', 'dept-7', 'mem-7', 'تجهيز الطلبات', ['تجهيز المطبوع للخروج', 'تسليم الطلبات'], '#A9811A'),
-    asst('mem-8a', 'مساعد المالية — فواتير', 'dept-8', 'mem-8', 'تسجيل الفواتير', ['تسجيل فواتير الموردين', 'مطابقة المدفوعات'], '#2F5D7C'),
-    asst('mem-8b', 'مساعد المالية — تحصيل', 'dept-8', 'mem-8', 'متابعة التحصيل', ['متابعة المستحقات', 'تنبيه العملاء بالدفع'], '#2F5D7C'),
-    asst('mem-9a', 'مساعد الموارد البشرية — توظيف', 'dept-9', 'mem-9', 'ملفات التوظيف', ['فرز المتقدمين', 'تجهيز المقابلات'], '#7A3B5C'),
-    asst('mem-9b', 'مساعد الموارد البشرية — حضور', 'dept-9', 'mem-9', 'متابعة الحضور', ['تسجيل الحضور والانصراف', 'تجهيز كشف الرواتب'], '#7A3B5C'),
-    asst('mem-10a', 'مساعد الجودة — مراجعة', 'dept-10', 'mem-10', 'مراجعة المخرجات', ['مراجعة الدروس قبل النشر', 'تسجيل الملاحظات'], '#3F6B45'),
-    asst('mem-10b', 'مساعد الجودة — متابعة', 'dept-10', 'mem-10', 'متابعة التعديلات', ['متابعة تنفيذ التعديلات', 'تقرير الجودة الأسبوعي'], '#3F6B45'),
-    asst('mem-vault', 'مسؤول الحسابات', 'dept-7', 'mem-7', 'استلام الإيرادات والتحويلات البنكية وتسجيلها في الحسابات', ['استلام الإيرادات من العملاء', 'تسجيل التحويلات البنكية', 'تحديث دفتر الإيرادات اليومي'], '#A9811A')
   );
 
   members.push(
@@ -134,7 +110,6 @@ export function seedState() {
     { id: 'mem-g1', name: 'أمن البوابة — أحمد', role: 'أمن البوابة الرئيسية', deptId: 'dept-1', managerId: 'mem-owner', kind: 'virtual', color: '#243B55', availability: 'free', responsibilities: ['تأمين المدخل', 'تسجيل دخول الزوار'], deliversTo: 'الإدارة', demo: true, station: 'gate', uniform: 'guard', lastUpdate: nowISO() },
     { id: 'mem-cleaner', name: 'عامل النظافة', role: 'نظافة المقر', deptId: 'dept-1', managerId: 'mem-owner', kind: 'virtual', color: '#5B4632', availability: 'free', responsibilities: ['نظافة الممرات والأقسام', 'تفريغ السلال'], deliversTo: 'الإدارة', demo: true, station: 'hall', uniform: 'cleaner', lastUpdate: nowISO() },
     { id: 'mem-buffet', name: 'عامل البوفيه', role: 'خدمة البوفيه والضيافة', deptId: 'dept-1', managerId: 'mem-owner', kind: 'virtual', color: '#8A6A3A', availability: 'free', responsibilities: ['تجهيز المشروبات', 'خدمة العملاء في الانتظار'], deliversTo: 'الإدارة', demo: true, station: 'buffet', uniform: 'buffet', lastUpdate: nowISO() },
-    { id: 'mem-g2', name: 'أمن البوابة — محمود', role: 'أمن البوابة الرئيسية', deptId: 'dept-1', managerId: 'mem-owner', kind: 'virtual', color: '#243B55', availability: 'free', responsibilities: ['تأمين المدخل', 'تنظيم الدخول'], deliversTo: 'الإدارة', demo: true, station: 'gate', uniform: 'guard', lastUpdate: nowISO() }
   );
 
   // رجال وستات مختلطين في كل قسم
@@ -190,7 +165,7 @@ export function seedState() {
     { id: uid('rev'), amount: 800, date: '2026-11-28', source: 'proj-3', note: 'سنتر الأوائل', demo: true, createdAt: nowISO() }
   ];
   return {
-    version: 8,
+    version: 11,
     org: {
       name: 'الريان للخدمات التعليمية',
       field: 'خدمات تعليمية للمرحلة الإعدادية والثانوية',
@@ -217,7 +192,7 @@ export function loadState() {
 
 // v2/v3: أقسام الطباعة والمخزن + المسؤولين بتوعهم (بتشتغل مع أي حساب محفوظ ناقصه الأقسام دي)
 export function migrateState(s) {
-  if (!s || (s.version || 1) >= 8) return false;
+  if (!s || (s.version || 1) >= 11) return false;
   const seed = seedState();
   s.departments = s.departments || [];
   s.members = s.members || [];
@@ -272,6 +247,49 @@ export function migrateState(s) {
     }
     for (const t of s.tasks) { if (t.goal) t.goal = fix(t.goal); if (t.title) t.title = fix(t.title); }
     s.version = 8;
+  }
+  if ((s.version || 1) < 9) {
+    // v9: مساعد واحد لكل إدارة + فرد أمن واحد
+    const gone = {};
+    s.members = (s.members || []).filter((m) => {
+      const drop = m.id === 'mem-g2' || /^mem-\d+b$/.test(m.id);
+      if (drop) gone[m.id] = true;
+      return !drop;
+    });
+    const fix = (id) => {
+      if (!id || !gone[id]) return id;
+      if (/^mem-\d+b$/.test(id)) return id.replace(/b$/, 'a');
+      return 'mem-g1';
+    };
+    (s.tasks || []).forEach((t) => { if (t.memberId) t.memberId = fix(t.memberId); });
+    (s.projects || []).forEach((pr) => { if (pr.ownerId) pr.ownerId = fix(pr.ownerId); });
+    s.version = 9;
+  }
+  if ((s.version || 1) < 10) {
+    // v10: 15 شخص بالظبط — 7 مديرين + 4 مساعدين + استقبال + أمن + نظافة + بوفيه
+    const keep = {'mem-owner':1,'mem-2':1,'mem-3':1,'mem-4':1,'mem-5':1,'mem-6':1,'mem-7':1,'mem-1a':1,'mem-2a':1,'mem-3a':1,'mem-4a':1,'mem-reception':1,'mem-g1':1,'mem-cleaner':1,'mem-buffet':1};
+    const gone = {};
+    s.members = (s.members || []).filter((m) => { const k = !!keep[m.id]; if (!k) gone[m.id] = 1; return k; });
+    // أي مهمة معلّقة على شخص اتشال بتتشال معاه
+    s.tasks = (s.tasks || []).filter((t) => !(t.memberId && gone[t.memberId]));
+    (s.projects || []).forEach((pr) => { if (pr.ownerId && gone[pr.ownerId]) pr.ownerId = 'mem-2'; });
+    if (Array.isArray(s.leads)) s.leads.forEach((l) => { if (l.memberId && gone[l.memberId]) l.memberId = 'mem-4'; });
+    s.version = 10;
+  }
+  if ((s.version || 1) < 11) {
+    // v11: شيل قسم خدمة العملاء وقسم المخزن (ومعاهم الخزنة) من المشهد والقوايم
+    const goneDepts = { 'dept-5': 1, 'dept-7': 1 };
+    s.departments = (s.departments || []).filter((d) => !goneDepts[d.id]);
+    const gone = {};
+    s.members = (s.members || []).filter((m) => {
+      const drop = goneDepts[m.deptId] || m.id === 'mem-5' || m.id === 'mem-7';
+      if (drop) gone[m.id] = 1;
+      return !drop;
+    });
+    s.tasks = (s.tasks || []).filter((t) => !(t.memberId && gone[t.memberId]) && !goneDepts[t.deptId]);
+    (s.projects || []).forEach((pr) => { if (goneDepts[pr.deptId]) pr.deptId = 'dept-2'; if (pr.ownerId && gone[pr.ownerId]) pr.ownerId = 'mem-2'; });
+    (s.leads || []).forEach((l) => { if (gone[l.memberId]) l.memberId = 'mem-4'; if (goneDepts[l.deptId]) l.deptId = 'dept-4'; });
+    s.version = 11;
   }
   return true;
 }
