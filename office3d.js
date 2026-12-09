@@ -241,24 +241,7 @@ export class Office3D {
       fabricDark: new M({ color: 0x565B61, roughness: 0.95 }),
       screen: new M({ color: 0x0A1219, roughness: 0.22, metalness: 0.25, emissive: 0x123D57, emissiveIntensity: 0.85 }),
       screenFace: new M({ color: 0xFFFFFF, roughness: 0.18, metalness: 0.05, emissive: 0xFFFFFF, emissiveIntensity: 0.42 }),
-      paper: new M({ map: (() => {
-        try {
-          const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-          const g = c.getContext('2d');
-          g.fillStyle = '#FDFBF3'; g.fillRect(0, 0, 512, 512);
-          g.strokeStyle = '#E4DCC8'; g.lineWidth = 10; g.strokeRect(6, 6, 500, 500);
-          g.textAlign = 'center'; g.fillStyle = '#0B3D33';
-          g.font = 'bold 116px Tahoma, sans-serif';
-          g.fillText('شركة الريان', 256, 240);
-          g.fillStyle = '#A9811A'; g.fillRect(116, 284, 280, 10);
-          g.fillStyle = '#8A7A55'; g.font = '46px Tahoma, sans-serif';
-          g.fillText('للخدمات التعليمية', 256, 360);
-          const t = new THREE.CanvasTexture(c);
-          t.colorSpace = THREE.SRGBColorSpace;
-          t.anisotropy = 4;
-          return t;
-        } catch (e) { window.__paperErr = String(e && e.message || e); return null; }
-      })(), color: 0xFFFFFF, roughness: 0.92 }),
+      paper: new M({ color: 0xFDFBF3, roughness: 0.92 }),
       glass: new M({ color: 0xDCEFE6, transparent: true, opacity: 0.18, roughness: 0.06, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false }),
       wall: new M({ color: 0xFAF7F0, roughness: 0.96 }),
       wallOuter: new M({ color: 0xBDB19C, roughness: 0.96 }),
@@ -498,7 +481,7 @@ export class Office3D {
     monFace.position.set(-1.3, 1.44, -0.12); monFace.rotation.y = 0.25; g.add(monFace);
     const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 8), this.mat.metal);
     stand.position.set(-1.3, 1.29, -0.15); g.add(stand);
-    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.012, 0.34), this.mat.paper);
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.012, 0.24), this.mat.paper);
     paper.position.set(0.6, 1.19, 0.1); paper.rotation.y = -0.2; paper.castShadow = true; g.add(paper);
     const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 12), this.mat.white);
     cup.position.set(1.5, 1.24, 0.05); cup.castShadow = true; g.add(cup);
