@@ -2744,7 +2744,7 @@ export class Office3D {
     const buf = this.people.find((p) => p.member && (p.member.id === 'buf-1' || p.member.id === 'mem-buffet'));
     const walker = this.people.find((p) => p.member && p.member.id === 'mem-2');
     const jobs = [];
-    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/m_sec_navy.glb?v=1', person: p, h: 1.80, anim: true }));
+    guards.slice(0, 1).forEach((p) => jobs.push({ url: 'models/tws_01.glb?v=1', person: p, h: 1.80, anim: false, hex: '#16283F' }));
     guards.slice(1).forEach((p) => { p.hidden = true; });
 
     window.__jobIds = jobs.map((j) => (j.person.member && j.person.member.id) || '?');
