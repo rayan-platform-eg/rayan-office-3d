@@ -1,0 +1,314 @@
+{
+  "base_model": "/downloads/char_woman_tripo.glb",
+  "source": "Tripo H2.5-Legacy image-to-3D, textured PBR",
+  "count": 34,
+  "note": "same mesh, clothing recoloured in the basecolor texture; skin/hair/face untouched; basecolor downscaled to 2048",
+  "items": [
+    {
+      "index": 1,
+      "name": "نور",
+      "role": "مديرة تنفيذية",
+      "file": "/downloads/chars/char_01.glb",
+      "clothing_color": "كحلي",
+      "hex": "#1f3a5f",
+      "bytes": 5838736
+    },
+    {
+      "index": 2,
+      "name": "سلمى",
+      "role": "محامية",
+      "file": "/downloads/chars/char_02.glb",
+      "clothing_color": "فحمي",
+      "hex": "#33373b",
+      "bytes": 5826272
+    },
+    {
+      "index": 3,
+      "name": "هبة",
+      "role": "مديرة مبيعات",
+      "file": "/downloads/chars/char_03.glb",
+      "clothing_color": "نبيتي",
+      "hex": "#6b1f2e",
+      "bytes": 5816680
+    },
+    {
+      "index": 4,
+      "name": "منة",
+      "role": "محاسبة",
+      "file": "/downloads/chars/char_04.glb",
+      "clothing_color": "أخضر زمردي",
+      "hex": "#1f6b4a",
+      "bytes": 5830636
+    },
+    {
+      "index": 5,
+      "name": "ياسمين",
+      "role": "مديرة تسويق",
+      "file": "/downloads/chars/char_05.glb",
+      "clothing_color": "بنفسجي غامق",
+      "hex": "#4b1f6b",
+      "bytes": 5826472
+    },
+    {
+      "index": 6,
+      "name": "دينا",
+      "role": "مديرة مشتريات",
+      "file": "/downloads/chars/char_06.glb",
+      "clothing_color": "أصفر خردلي",
+      "hex": "#b8860b",
+      "bytes": 5821132
+    },
+    {
+      "index": 7,
+      "name": "أميرة",
+      "role": "مهندسة",
+      "file": "/downloads/chars/char_07.glb",
+      "clothing_color": "تركوازي غامق",
+      "hex": "#1f6b6b",
+      "bytes": 5837880
+    },
+    {
+      "index": 8,
+      "name": "رانيا",
+      "role": "مديرة موارد بشرية",
+      "file": "/downloads/chars/char_08.glb",
+      "clothing_color": "زيتي",
+      "hex": "#5f6b1f",
+      "bytes": 5825256
+    },
+    {
+      "index": 9,
+      "name": "مي",
+      "role": "محللة بيانات",
+      "file": "/downloads/chars/char_09.glb",
+      "clothing_color": "أزرق رمادي",
+      "hex": "#4a5f8f",
+      "bytes": 5830704
+    },
+    {
+      "index": 10,
+      "name": "شيرين",
+      "role": "مديرة مالية",
+      "file": "/downloads/chars/char_10.glb",
+      "clothing_color": "نبيتي غامق",
+      "hex": "#7a1f3d",
+      "bytes": 5816920
+    },
+    {
+      "index": 11,
+      "name": "نادية",
+      "role": "مديرة عمليات",
+      "file": "/downloads/chars/char_11.glb",
+      "clothing_color": "أخضر غامق",
+      "hex": "#1f4a2b",
+      "bytes": 5827992
+    },
+    {
+      "index": 12,
+      "name": "فاطمة",
+      "role": "مديرة علاقات عامة",
+      "file": "/downloads/chars/char_12.glb",
+      "clothing_color": "مرجاني",
+      "hex": "#c96f5a",
+      "bytes": 5813668
+    },
+    {
+      "index": 13,
+      "name": "ليلى",
+      "role": "مديرة مشاريع",
+      "file": "/downloads/chars/char_13.glb",
+      "clothing_color": "أزرق ملكي",
+      "hex": "#2a4bbf",
+      "bytes": 5837296
+    },
+    {
+      "index": 14,
+      "name": "سارة",
+      "role": "مصممة",
+      "file": "/downloads/chars/char_14.glb",
+      "clothing_color": "موف فاتح",
+      "hex": "#7a6bbf",
+      "bytes": 5827312
+    },
+    {
+      "index": 15,
+      "name": "علا",
+      "role": "مديرة لوجستيات",
+      "file": "/downloads/chars/char_15.glb",
+      "clothing_color": "صدئي",
+      "hex": "#a4501f",
+      "bytes": 5814216
+    },
+    {
+      "index": 16,
+      "name": "مريم",
+      "role": "سكرتيرة تنفيذية",
+      "file": "/downloads/chars/char_16.glb",
+      "clothing_color": "بيج",
+      "hex": "#c2a878",
+      "bytes": 5817052
+    },
+    {
+      "index": 17,
+      "name": "آية",
+      "role": "مديرة جودة",
+      "file": "/downloads/chars/char_17.glb",
+      "clothing_color": "نعناعي",
+      "hex": "#6bc2a8",
+      "bytes": 5830740
+    },
+    {
+      "index": 18,
+      "name": "نورهان",
+      "role": "مديرة تدريب",
+      "file": "/downloads/chars/char_18.glb",
+      "clothing_color": "قرمزي",
+      "hex": "#b81f3d",
+      "bytes": 5819956
+    },
+    {
+      "index": 19,
+      "name": "إيمان",
+      "role": "مديرة تقنية",
+      "file": "/downloads/chars/char_19.glb",
+      "clothing_color": "نيلي",
+      "hex": "#2b2b6b",
+      "bytes": 5834892
+    },
+    {
+      "index": 20,
+      "name": "جميلة",
+      "role": "مديرة إبداع",
+      "file": "/downloads/chars/char_20.glb",
+      "clothing_color": "نحاسي",
+      "hex": "#b87333",
+      "bytes": 5815280
+    },
+    {
+      "index": 21,
+      "name": "رضوى",
+      "role": "مديرة خدمة عملاء",
+      "file": "/downloads/chars/char_21.glb",
+      "clothing_color": "سماوي",
+      "hex": "#5aa8c9",
+      "bytes": 5833456
+    },
+    {
+      "index": 22,
+      "name": "سمر",
+      "role": "مديرة استثمار",
+      "file": "/downloads/chars/char_22.glb",
+      "clothing_color": "أخضر طحلبي",
+      "hex": "#6b7a3a",
+      "bytes": 5824832
+    },
+    {
+      "index": 23,
+      "name": "بسنت",
+      "role": "مديرة تسويق رقمي",
+      "file": "/downloads/chars/char_23.glb",
+      "clothing_color": "وردي",
+      "hex": "#c97a8f",
+      "bytes": 5814328
+    },
+    {
+      "index": 24,
+      "name": "غادة",
+      "role": "مديرة مكتب",
+      "file": "/downloads/chars/char_24.glb",
+      "clothing_color": "رمادي جرافيت",
+      "hex": "#4a4a4a",
+      "bytes": 5820968
+    },
+    {
+      "index": 25,
+      "name": "هند",
+      "role": "مديرة مبيعات إقليمية",
+      "file": "/downloads/chars/char_25.glb",
+      "clothing_color": "أخضر بحري",
+      "hex": "#2f7a5f",
+      "bytes": 5831020
+    },
+    {
+      "index": 26,
+      "name": "أسماء",
+      "role": "مديرة امتثال",
+      "file": "/downloads/chars/char_26.glb",
+      "clothing_color": "عنبري",
+      "hex": "#d19a1f",
+      "bytes": 5820112
+    },
+    {
+      "index": 27,
+      "name": "شيماء",
+      "role": "مديرة منتجات",
+      "file": "/downloads/chars/char_27.glb",
+      "clothing_color": "بنفسجي",
+      "hex": "#6b3fb8",
+      "bytes": 5829604
+    },
+    {
+      "index": 28,
+      "name": "سناء",
+      "role": "مديرة صيانة",
+      "file": "/downloads/chars/char_28.glb",
+      "clothing_color": "طوبي",
+      "hex": "#8f3b2a",
+      "bytes": 5815064
+    },
+    {
+      "index": 29,
+      "name": "لمياء",
+      "role": "مديرة مشاريع تقنية",
+      "file": "/downloads/chars/char_29.glb",
+      "clothing_color": "أزرق معدني",
+      "hex": "#5a6b7a",
+      "bytes": 5829756
+    },
+    {
+      "index": 30,
+      "name": "نعمة",
+      "role": "مديرة تطوير أعمال",
+      "file": "/downloads/chars/char_30.glb",
+      "clothing_color": "يشم",
+      "hex": "#1fa88a",
+      "bytes": 5833928
+    },
+    {
+      "index": 31,
+      "name": "وئام",
+      "role": "مديرة علاقات مؤسسية",
+      "file": "/downloads/chars/char_31.glb",
+      "clothing_color": "باذنجاني",
+      "hex": "#4a1f3d",
+      "bytes": 5821436
+    },
+    {
+      "index": 32,
+      "name": "صفاء",
+      "role": "مديرة مشتريات تقنية",
+      "file": "/downloads/chars/char_32.glb",
+      "clothing_color": "جمالي",
+      "hex": "#a8804a",
+      "bytes": 5815808
+    },
+    {
+      "index": 33,
+      "name": "حنان",
+      "role": "مديرة تحول رقمي",
+      "file": "/downloads/chars/char_33.glb",
+      "clothing_color": "كوبالت",
+      "hex": "#1f4fd1",
+      "bytes": 5838116
+    },
+    {
+      "index": 34,
+      "name": "ملك",
+      "role": "مساعد تنفيذي أول",
+      "file": "/downloads/chars/char_34.glb",
+      "clothing_color": "عاجي",
+      "hex": "#d9d2c5",
+      "bytes": 5817708
+    }
+  ]
+}

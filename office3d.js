@@ -77,11 +77,13 @@ const STATION = {
   'mem-g2': { x: 2.9, z: 18.5, ry: Math.PI },
   'mem-reception': { x: 19.0, z: 1.6, ry: 0 },
   'mem-buffet': { x: 19.0, z: 15.55, ry: Math.PI, pace: { from: 17.85, to: 20.15 } },
+  'buf-1': { x: 19.0, z: 15.55, ry: Math.PI, pace: { from: 17.85, to: 20.15 } },
   'cli-1': { x: 17.23, z: 11.96, ry: 4.21, seat: true },
   'cli-2': { x: 22.23, z: 11.96, ry: 4.21, seat: true }
 };
 /* عملاء البوفيه: قاعدين على الطربيزات وبيرشفوا من الكوباية (مش من فريق العمل) */
 const BUFFET_CLIENTS = [
+  { id: 'buf-1', name: 'عامل البوفيه', role: 'البوفيه', deptId: 'dept-1', color: '#8A6A3A', kind: 'staff', station: 'buffet', uniform: 'buffet', availability: 'free' },
   { id: 'cli-1', name: 'عميل — أحمد', role: 'عميل', deptId: 'dept-1', color: '#8A6A3A', kind: 'client', station: 'buffet', availability: 'free' },
   { id: 'cli-2', name: 'عميلة — منى', role: 'عميل', deptId: 'dept-1', color: '#8A6A3A', kind: 'client', station: 'buffet', gender: 'f', availability: 'free' }
 ];
@@ -2179,6 +2181,14 @@ export class Office3D {
         const far = dist > 34;
         if (far !== p.lodFar) { p.lodFar = far; if (p.group) p.group.visible = !far; }
       }
+      if (p.model) {
+        p.model.position.set(p.pos.x, 0, p.pos.z);
+        p.model.rotation.y = p.yaw;
+        if (p.sway) {
+          p.model.rotation.z = Math.sin(t * 0.7 + (p.phase || 0)) * 0.022;
+          p.model.position.y = (Math.sin(t * 1.5 + (p.phase || 0)) + 1) * 0.008;
+        }
+      }
       if (p.cup) {
         // الكوباية بترتفع للبق وترجع
         const s2 = Math.max(0, Math.sin(t * 0.8 + p.phase * 1.7));
@@ -2727,49 +2737,158 @@ export class Office3D {
   }
 
   /* ---------------- شخصية الاستقبال: موديل GLB حقيقي ---------------- */
-  loadHeroModel() {
-    if (this.heroModel || this._heroLoading) return;
-    this._heroLoading = true;
-    const url = 'models/char_woman.glb?v=1';
+  makeTemplate(gltf, targetH) {
+    const root = gltf.scene;
+    root.updateMatrixWorld(true);
+    let srcMesh = null, srcMat = null;
+    root.traverse((o) => {
+      if (!srcMesh && o.isMesh && o.material && o.material.map) { srcMesh = o; srcMat = o.material; }
+    });
+    if (!srcMesh) return null;
+    const box = new THREE.Box3().setFromObject(root);
+    const size = new THREE.Vector3(); box.getSize(size);
+    const scl = targetH / (size.y || 1);
+    // ننزّل الـbasecolor لـ512 مرة واحدة قبل الريكولور
+    const SZ = 512;
+    const small = document.createElement('canvas'); small.width = SZ; small.height = SZ;
+    const g = small.getContext('2d', { willReadFrequently: true });
+    g.drawImage(srcMat.map.image, 0, 0, SZ, SZ);
+    return { geometry: srcMesh.geometry, material: srcMat, scl: scl, yOff: -box.min.y, base: small, flipY: !!srcMat.map.flipY };
+  }
+
+  spawnTeamModels() {
+    const tpl = this.templates || [];
+    if (!tpl.length) { window.__heroErr = 'no templates'; return; }
+    const items = (this.manifest && (this.manifest.items || this.manifest)) || [];
+    let made = 0;
+    const colors = [];
+    this.people.forEach((p, idx) => {
+      if (p.member.kind === 'client') return;
+      if (p.member.uniform === 'guard') return;   // الأمن ليهم موديل راجل
+      if (p.member.id === 'buf-1' || p.member.id === 'mem-buffet') return;   // عامل البوفيه راجل
+      const t = tpl[idx % tpl.length];
+      const hex = (items[idx % (items.length || 1)] || {}).hex || '#4a4a4a';
+      const canvas = (typeof window.recolorClothingTexture === 'function')
+        ? window.recolorClothingTexture(t.base, hex)
+        : t.base;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.flipY = t.flipY;
+      tex.anisotropy = 4;
+      const mat = t.material.clone();
+      mat.map = tex;
+      const mesh = new THREE.Mesh(t.geometry, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = false;
+      mesh.frustumCulled = false;
+      mesh.position.y = t.yOff;
+      const holder = new THREE.Group();
+      holder.scale.setScalar(t.scl);
+      holder.position.set(p.pos.x, 0, p.pos.z);
+      holder.rotation.y = p.yaw;
+      holder.add(mesh);
+      this.scene.add(holder);
+      p.model = holder;
+      p.hidden = true;
+      made++;
+      colors.push(hex);
+    });
+    this.updatePeople(this.time, true);
+    window.__teamOk = made;
+    window.__teamColors = colors.slice(0, 6);
+  }
+
+  loadGuards() {
+    const loader = new GLTFLoader();
+    this.guardMixers = this.guardMixers || [];
+    window.__guards = 0;
+    const guards = this.people.filter((p) => p.member && p.member.uniform === 'guard');
+    const buf = this.people.find((p) => p.member && (p.member.id === 'buf-1' || p.member.id === 'mem-buffet'));
+    const walker = this.people.find((p) => p.member && !p.model && !p.hidden && p.mode === 'travel');
+    const jobs = [];
+    guards.forEach((p, i) => jobs.push({
+      url: i === 0 ? 'models/tws_01.glb?v=2' : 'models/tws_01.glb?v=2',
+      person: p, h: 1.80, pace: i === 1
+    }));
+    if (buf) jobs.push({ url: 'models/tws_07.glb?v=2', person: buf, h: 1.78, hex: '#2f4a6b' });
+    if (walker) jobs.push({ url: 'models/cesium_man.glb?v=2', person: walker, h: 1.76, anim: true });
+    window.__jobIds = jobs.map((j) => (j.person.member && j.person.member.id) || '?');
+    jobs.forEach((job, ji) => {
+      loader.load(job.url, (gltf) => {
+        try {
+          const p = job.person;
+          const root = gltf.scene;
+          root.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3(); box.getSize(size);
+          const scl = job.h / (size.y || 1);
+          root.scale.setScalar(scl);
+          root.updateMatrixWorld(true);
+          const b2 = new THREE.Box3().setFromObject(root);
+          root.position.y = -b2.min.y;
+          root.traverse((o) => {
+            if (!o.isMesh) return;
+            o.castShadow = true;
+            o.frustumCulled = false;
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach((m) => {
+              if (!m) return;
+              if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+              if (job.hex && m.map && typeof window.recolorClothingTexture === 'function') {
+                const cv = document.createElement('canvas');
+                const S = 512; cv.width = S; cv.height = S;
+                cv.getContext('2d').drawImage(m.map.image, 0, 0, S, S);
+                const tinted = window.recolorClothingTexture(cv, job.hex);
+                const t2 = new THREE.CanvasTexture(tinted);
+                t2.colorSpace = THREE.SRGBColorSpace;
+                t2.flipY = !!m.map.flipY;
+                m.map = t2;
+                m.needsUpdate = true;
+              }
+            });
+          });
+          const holder = new THREE.Group();
+          holder.position.set(p.pos.x, 0, p.pos.z);
+          holder.rotation.y = p.yaw;
+          holder.add(root);
+          this.scene.add(holder);
+          p.model = holder;
+          p.hidden = true;
+          if (job.pace) {
+            if (!p.home) p.home = { x: p.pos.x, z: p.pos.z, y: p.pos.y };
+            p.pace = { from: -1.3, to: 2.9 };
+            p.phase = 0.6;
+          }
+          if (job.anim && gltf.animations && gltf.animations.length) {
+            const mixer = new THREE.AnimationMixer(root);
+            mixer.clipAction(gltf.animations[0]).play();
+            p.mixer = mixer;
+            this.guardMixers.push(mixer);
+          } else if (!job.pace) {
+            p.sway = true;
+          }
+          window.__guards++;
+        } catch (e) {
+          window.__guardErr = 'cb: ' + String((e && e.message) || e);
+        }
+      }, undefined, (e) => { window.__guardErr = 'load ' + job.url + ': ' + String((e && e.message) || e); });
+    });
+  }
+
+  loadTeamModels() {
+    if (this.templates || this._teamLoading) return;
+    this._teamLoading = true;
     const loader = new GLTFLoader();
     try { loader.setMeshoptDecoder(MeshoptDecoder); } catch (e) { window.__heroErr = 'meshopt: ' + e; }
-    loader.load(url, (gltf) => {
-      const root = gltf.scene;
-      root.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(root);
-      const size = new THREE.Vector3(); box.getSize(size);
-      const scl = 1.65 / (size.y || 1);
-      root.scale.setScalar(scl);
-      root.updateMatrixWorld(true);
-      const b2 = new THREE.Box3().setFromObject(root);
-      root.position.y = -b2.min.y;
-      root.traverse((o) => {
-        if (o.isMesh) {
-          o.castShadow = true;
-          o.receiveShadow = false;
-          o.frustumCulled = false;
-          const m = o.material;
-          if (m) { m.side = THREE.FrontSide; if (m.map) m.map.colorSpace = THREE.SRGBColorSpace; }
-        }
-      });
-      const holder = new THREE.Group();
-      holder.position.set(15.85, 0, 1.95);   // جنب الكونتر، واقفة في الصالة
-      holder.rotation.y = -Math.PI / 2;   // تبقى واجهتها للصالة
-      holder.add(root);
-      this.scene.add(holder);
-      this.heroModel = holder;
-      // نخفّي جسم الاستقبال الهندسي القديم ونسيب الاسم والدور
-      const rec = this.people.find((p) => p.member && p.member.id === 'mem-reception');
-      if (rec) {
-        rec.hidden = true;
-        rec.matrix.compose(
-          new THREE.Vector3(rec.pos.x, 0, rec.pos.z),
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rec.yaw, 0)),
-          new THREE.Vector3(0.0001, 0.0001, 0.0001));
-      }
-      this.updatePeople(this.time, true);
-      window.__heroOk = { y: +b2.max.y.toFixed(3), h: +size.y.toFixed(3), scale: +scl.toFixed(3) };
-    }, undefined, (err) => { window.__heroErr = String((err && err.message) || err); });
+    const load = (u) => new Promise((res, rej) => loader.load(u, res, undefined, rej));
+    const man = fetch('models/manifest.json?v=2').then((r) => r.json()).catch(() => null);
+    Promise.all([load('models/char_woman.glb?v=2'), load('models/char_orig_02.glb?v=2'), man]).then((r) => {
+      this.manifest = r[2];
+      this.templates = [this.makeTemplate(r[0], 1.65), this.makeTemplate(r[1], 1.65)].filter(Boolean);
+      this.spawnTeamModels();
+      this.loadGuards();
+      window.__heroOk = { templates: this.templates.length };
+    }).catch((e) => { window.__heroErr = String((e && e.message) || e); });
   }
 
   highlight(id) {
@@ -2798,7 +2917,7 @@ export class Office3D {
     this.buildDepartments();
     this.buildPeople();
     this.drawBoard();
-    this.loadHeroModel();
+    this.loadTeamModels();
     if (first) this.focus('home');
   }
 
@@ -3157,6 +3276,7 @@ export class Office3D {
     const dt = Math.min((now - (this._last || now)) / 1000, 0.05);
     this._last = now;
     this.time += dt;
+    if (this.guardMixers) for (let gi = 0; gi < this.guardMixers.length; gi++) this.guardMixers[gi].update(dt);
 
     this._frames++;
     if (now - this._fpsT0 > 1000) {
